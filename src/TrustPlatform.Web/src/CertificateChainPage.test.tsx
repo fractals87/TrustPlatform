@@ -16,7 +16,7 @@ describe('CertificateChainPage', () => {
           xSignerId: 'configured-signer',
         })
       }
-      return Response.json([])
+      return Response.json({ chain: [], rawResponse: [] })
     })
   })
 
@@ -32,24 +32,30 @@ describe('CertificateChainPage', () => {
           xSignerId: 'configured-signer',
         })
       }
-      return Response.json([
-      {
+      return Response.json({
+        chain: [
+          {
         certificate: 'leaf-certificate',
         ids: ['urn:alias:leaf'],
         subject: 'CN=Leaf',
         issuer: 'CN=Issuer',
         status: 'active',
         expirationDate: '2035-01-01T00:00:00Z',
-      },
-      {
+          },
+          {
         certificate: 'root-certificate',
         ids: ['urn:key:root'],
         subject: 'CN=Root',
         issuer: 'CN=Root',
         status: 'future-status',
         expirationDate: '2036-01-01T00:00:00Z',
-      },
-      ])
+          },
+        ],
+        rawResponse: [
+          { certificate: 'leaf-certificate', ids: ['urn:alias:leaf'] },
+          { certificate: 'root-certificate', ids: ['urn:key:root'] },
+        ],
+      })
     })
     const user = userEvent.setup()
     render(<CertificateChainPage />)
@@ -69,7 +75,7 @@ describe('CertificateChainPage', () => {
     await user.click(button)
 
     expect(await screen.findByText('CN=Leaf')).toBeInTheDocument()
-    expect(screen.getByText('CN=Root')).toBeInTheDocument()
+    expect(screen.getAllByText('CN=Root')).toHaveLength(2)
     expect(screen.getAllByText('urn:alias:leaf').length).toBeGreaterThan(0)
     expect(screen.getByText('future-status')).toBeInTheDocument()
     expect(fetchMock).toHaveBeenCalledWith(
@@ -80,7 +86,7 @@ describe('CertificateChainPage', () => {
         body: JSON.stringify({ xSignerId: 'configured-signer' }),
       }),
     )
-    expect(screen.getByText('Raw JSON Response')).toBeInTheDocument()
+    expect(screen.getByRole('button', { name: 'Show raw response' })).toBeInTheDocument()
   })
 
   it('shows loading and empty-chain states', async () => {
@@ -108,7 +114,7 @@ describe('CertificateChainPage', () => {
     expect(screen.getByRole('status')).toHaveTextContent('Loading certificate chain…')
     expect(button).toBeDisabled()
 
-    resolveResponse?.(Response.json([]))
+    resolveResponse?.(Response.json({ chain: [], rawResponse: [] }))
     await waitFor(() => expect(button).toBeEnabled())
     expect(screen.getByText('Nessun certificato presente nella catena restituita dal provider.')).toBeInTheDocument()
   })

@@ -4,6 +4,7 @@ import {
   getCertificateQueryDefaults,
   type CertificateChainItem,
 } from './api/certificateClient'
+import RawJsonViewer from './components/RawJsonViewer'
 
 type ChainState = 'idle' | 'loading' | 'success' | 'error'
 
@@ -27,6 +28,7 @@ export default function CertificateChainPage() {
   const [error, setError] = useState<string | null>(null)
   const [isSubmitting, setIsSubmitting] = useState(false)
   const [defaultsLoading, setDefaultsLoading] = useState(true)
+  const [rawResponse, setRawResponse] = useState<unknown>(null)
 
   useEffect(() => {
     const controller = new AbortController()
@@ -55,10 +57,12 @@ export default function CertificateChainPage() {
     setChainState('loading')
     setError(null)
     setChain([])
+    setRawResponse(null)
 
     try {
       const result = await getCertificateChain(certificateId, xSignerId)
-      setChain(result)
+      setChain(result.chain)
+      setRawResponse(result.rawResponse)
       setChainState('success')
     } catch (requestError: unknown) {
       setError(
@@ -72,8 +76,6 @@ export default function CertificateChainPage() {
       submitting.current = false
     }
   }
-
-  const rawResponse = chain
 
   return (
     <section aria-labelledby="certificate-chain-heading" className="certificate-page">
@@ -174,12 +176,12 @@ export default function CertificateChainPage() {
             </article>
           ))}
 
-          <details>
-            <summary>Raw JSON Response</summary>
-            <pre className="validation-raw-json">
-              <code>{JSON.stringify(rawResponse, null, 2)}</code>
-            </pre>
-          </details>
+          <RawJsonViewer
+            className="validation-section"
+            id="certificate-chain-raw-response"
+            title="Raw chain response"
+            value={rawResponse}
+          />
         </div>
       )}
     </section>

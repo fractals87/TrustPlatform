@@ -1,32 +1,24 @@
-# React + TypeScript + Vite
+# TrustPlatform Web
 
-This template provides a minimal setup to get React working in Vite with HMR and some Oxlint rules.
+The React and TypeScript frontend for TrustPlatform, built with Vite. Its responsive AppShell and Overview dashboard use Tailwind CSS v4, TrustPlatform design tokens, and local shadcn/ui-style primitives. Existing signing, validation, certificate, and diagnostics screens continue to call the same-origin ASP.NET Core API.
 
-Currently, two official plugins are available:
+## Development
 
-- [@vitejs/plugin-react](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react) uses [Oxc](https://oxc.rs)
-- [@vitejs/plugin-react-swc](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react-swc) uses [SWC](https://swc.rs/)
+From this directory:
 
-## React Compiler
-
-The React Compiler is not enabled on this template because of its impact on dev & build performances. To add it, see [this documentation](https://react.dev/learn/react-compiler/installation).
-
-## Expanding the Oxlint configuration
-
-If you are developing a production application, we recommend enabling type-aware lint rules by installing `oxlint-tsgolint` and editing `.oxlintrc.json`:
-
-```json
-{
-  "$schema": "./node_modules/oxlint/configuration_schema.json",
-  "plugins": ["react", "typescript", "oxc"],
-  "options": {
-    "typeAware": true
-  },
-  "rules": {
-    "react/rules-of-hooks": "error",
-    "react/only-export-components": ["warn", { "allowConstantExport": true }]
-  }
-}
+```sh
+npm install
+npm run dev
 ```
 
-See the [Oxlint rules documentation](https://oxc.rs/docs/guide/usage/linter/rules) for the full list of rules and categories.
+The Vite development server proxies `/api` requests to the local ASP.NET Core API at `http://localhost:5028`.
+
+## Validation
+
+```sh
+npm run build
+npm run lint
+npm test
+```
+
+The Overview health indicator is backed by `GET /api/health`. No operational counts or activity feed are synthesized in the frontend.

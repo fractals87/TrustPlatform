@@ -1,4 +1,6 @@
 using TrustPlatform.Api.SignApi;
+using TrustPlatform.Api.SafeApi;
+using TrustPlatform.Api.SignCloudApi;
 using TrustPlatform.Api.Signing;
 using TrustPlatform.Api.ValidationApi;
 using Microsoft.AspNetCore.Http.Features;
@@ -9,6 +11,10 @@ builder.Services.Configure<SignApiOptions>(
     builder.Configuration.GetSection(SignApiOptions.SectionName));
 builder.Services.Configure<ValidationApiOptions>(
     builder.Configuration.GetSection(ValidationApiOptions.SectionName));
+builder.Services.Configure<SafeApiOptions>(
+    builder.Configuration.GetSection(SafeApiOptions.SectionName));
+builder.Services.Configure<SignCloudApiOptions>(
+    builder.Configuration.GetSection(SignCloudApiOptions.SectionName));
 var configuredUploadLimit = Math.Max(
     builder.Configuration.GetValue<long?>("SignApi:Upload:MaxFileSizeBytes") ?? 10_485_760,
     builder.Configuration.GetValue<long?>("ValidationApi:Upload:MaxFileSizeBytes") ?? 10_485_760);
@@ -26,8 +32,18 @@ builder.Services.AddHttpClient(ValidationApiTokenService.HttpClientName)
     .RedactLoggedHeaders(["Authorization", "Infocert-SAT", "X-signer-id"]);
 builder.Services.AddHttpClient<ValidationApiClient>()
     .RedactLoggedHeaders(["Authorization", "Infocert-SAT", "X-signer-id"]);
+builder.Services.AddHttpClient(SafeApiTokenService.HttpClientName)
+    .RedactLoggedHeaders(["Authorization"]);
+builder.Services.AddHttpClient<SafeApiClient>()
+    .RedactLoggedHeaders(["Authorization"]);
+builder.Services.AddHttpClient(SignCloudTokenService.HttpClientName)
+    .RedactLoggedHeaders(["Authorization"]);
+builder.Services.AddHttpClient<SignCloudClient>()
+    .RedactLoggedHeaders(["Authorization"]);
 builder.Services.AddSingleton<SignApiTokenService>();
 builder.Services.AddSingleton<ValidationApiTokenService>();
+builder.Services.AddSingleton<SafeApiTokenService>();
+builder.Services.AddSingleton<SignCloudTokenService>();
 builder.Services.AddTransient<IAutomaticCadesSigningService, AutomaticCadesSigningService>();
 builder.Services.AddTransient<IAutomaticPadesSigningService, AutomaticPadesSigningService>();
 
@@ -51,6 +67,10 @@ app.MapGet("/api/health", () => TypedResults.Ok(new HealthResponse("Healthy")))
 app.MapSigningEndpoints();
 app.MapAutomaticPadesEndpoint();
 app.MapCertificateEndpoints();
+app.MapSystemInfoEndpoints();
+app.MapAuthenticatorsEndpoints();
+app.MapSafeApiEndpoints();
+app.MapSignCloudEndpoints();
 app.MapValidationApiEndpoints();
 
 if (app.Environment.IsDevelopment())

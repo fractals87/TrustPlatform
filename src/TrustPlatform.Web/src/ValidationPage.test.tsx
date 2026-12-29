@@ -212,7 +212,7 @@ describe('ValidationPage', () => {
         certificates: [{ certificateId: 'certificate-1' }],
       },
     }
-    fetchMock.mockResolvedValue(Response.json(safeResponse))
+    fetchMock.mockImplementation(async () => Response.json(safeResponse))
     const { container } = render(<ValidationPage />)
     fireEvent.change(screen.getByLabelText('Select a signed document'), {
       target: { files: [new File(['signed content'], 'sample.p7m')] },
@@ -220,26 +220,27 @@ describe('ValidationPage', () => {
     const submitButton = screen.getByRole('button', { name: 'Validate document' })
     fireEvent.click(submitButton)
 
-    expect(await screen.findByRole('button', { name: 'Show raw JSON' })).toHaveAttribute(
+    expect(await screen.findByRole('button', { name: 'Show raw response' })).toHaveAttribute(
       'aria-expanded',
       'false',
     )
     expect(container.querySelector('pre code')).not.toBeInTheDocument()
 
-    fireEvent.click(screen.getByRole('button', { name: 'Show raw JSON' }))
+    fireEvent.click(screen.getByRole('button', { name: 'Show raw response' }))
     const code = container.querySelector('pre code')
     expect(code).toBeInTheDocument()
     expect(code?.textContent).toBe(JSON.stringify(safeResponse, null, 2))
     expect(code?.textContent).toContain('"signatureValidationPolicyName"')
     expect(code?.textContent).not.toContain('"data"')
     expect(code?.textContent).not.toContain('certificate-base64')
-    expect(screen.getByRole('button', { name: 'Hide raw JSON' })).toHaveAttribute(
+    expect(screen.queryByRole('button', { name: 'Copy JSON' })).not.toBeInTheDocument()
+    expect(screen.getByRole('button', { name: 'Hide raw response' })).toHaveAttribute(
       'aria-expanded',
       'true',
     )
 
     fireEvent.click(submitButton)
-    expect(await screen.findByRole('button', { name: 'Show raw JSON' })).toHaveAttribute(
+    expect(await screen.findByRole('button', { name: 'Show raw response' })).toHaveAttribute(
       'aria-expanded',
       'false',
     )

@@ -1,3 +1,4 @@
+using System.Diagnostics;
 using System.Net;
 using System.Net.Http.Headers;
 using System.Text.Json;
@@ -46,6 +47,33 @@ public sealed class SignApiRequestException : Exception
     public string? ProviderPath { get; }
 }
 
+public sealed record SignApiSystemInfoResponse(
+    [property: System.Text.Json.Serialization.JsonPropertyName("build")] SignApiBuildInfo? Build,
+    [property: System.Text.Json.Serialization.JsonPropertyName("rawResponse")] JsonElement RawResponse);
+
+public sealed record SignApiBuildInfo(
+    [property: System.Text.Json.Serialization.JsonPropertyName("artifact")] JsonElement? Artifact,
+    [property: System.Text.Json.Serialization.JsonPropertyName("name")] JsonElement? Name,
+    [property: System.Text.Json.Serialization.JsonPropertyName("time")] JsonElement? Time,
+    [property: System.Text.Json.Serialization.JsonPropertyName("version")] JsonElement? Version,
+    [property: System.Text.Json.Serialization.JsonPropertyName("group")] JsonElement? Group);
+
+public sealed record ProviderCertificateListResponse(
+    IReadOnlyList<ProviderCertificate> Certificates,
+    JsonElement RawResponse);
+
+public sealed record ProviderCertificateChainResponse(
+    IReadOnlyList<ProviderCertificateChainItem> Chain,
+    JsonElement RawResponse);
+
+public sealed record Authenticator(
+    [property: System.Text.Json.Serialization.JsonPropertyName("id")] string? Id,
+    [property: System.Text.Json.Serialization.JsonPropertyName("authType")] string? AuthType);
+
+public sealed record AuthenticatorsResponse(
+    IReadOnlyList<Authenticator> Authenticators,
+    JsonElement RawResponse);
+
 public sealed class SignApiClient(
     HttpClient httpClient,
     SignApiTokenService tokenService,
@@ -81,7 +109,187 @@ public sealed class SignApiClient(
             cancellationToken);
     }
 
-    public async Task<IReadOnlyList<ProviderCertificate>> GetCertificatesAsync(
+    public async Task<AuthenticatorsResponse> GetAuthenticatorsAsync(
+        string xSignerId,
+        CancellationToken cancellationToken = default)
+    {
+        if (string.IsNullOrWhiteSpace(xSignerId) ||
+            xSignerId.Length > 256 ||
+            ContainsControlCharacters(xSignerId))
+        {
+            throw new SignApiConfigurationException("A valid X-Signer-Id is required.");
+        }
+
+        using var response = await SendAsync(
+            HttpMethod.Get,
+            "authenticators",
+            cancellationToken: cancellationToken,
+            configureRequest: request =>
+            {
+                request.Headers.Remove("X-Signer-Id");
+                request.Headers.TryAddWithoutValidation("X-Signer-Id", xSignerId);
+            });
+
+        var body = await response.Content.ReadAsStringAsync(cancellationToken);
+        if (!response.IsSuccessStatusCode)
+        {
+            throw CreateRequestException(response, body);
+        }
+
+        if (string.IsNullOrWhiteSpace(body))
+        {
+            throw new SignApiRequestException(
+                HttpStatusCode.BadGateway,
+                response.ReasonPhrase,
+                response.Content.Headers.ContentType?.ToString(),
+                body,
+                "The provider authenticators response was empty.",
+                "INVALID_RESPONSE",
+                "The provider returned an empty response.",
+                "authenticators");
+        }
+
+        try
+        {
+            using var document = JsonDocument.Parse(body);
+            if (document.RootElement.ValueKind != JsonValueKind.Array)
+            {
+                throw new SignApiRequestException(
+                    HttpStatusCode.BadGateway,
+                    response.ReasonPhrase,
+                    response.Content.Headers.ContentType?.ToString(),
+                    body,
+                    "The provider authenticators response was invalid.",
+                    "INVALID_RESPONSE",
+                    "The provider response was not an array.",
+                    "authenticators");
+            }
+
+            var authenticators = new List<Authenticator>();
+            foreach (var item in document.RootElement.EnumerateArray())
+            {
+                if (item.ValueKind != JsonValueKind.Object)
+                {
+                    continue;
+                }
+
+                authenticators.Add(new Authenticator(
+                    TryGetProperty(item, "id", out var id) && id.ValueKind == JsonValueKind.String
+                        ? id.GetString()
+                        : null,
+                    TryGetProperty(item, "authType", out var authType) && authType.ValueKind == JsonValueKind.String
+                        ? authType.GetString()
+                        : null));
+            }
+
+            return new AuthenticatorsResponse(authenticators, document.RootElement.Clone());
+        }
+        catch (JsonException exception)
+        {
+            throw new SignApiRequestException(
+                HttpStatusCode.BadGateway,
+                response.ReasonPhrase,
+                response.Content.Headers.ContentType?.ToString(),
+                body,
+                "The provider authenticators response was invalid.",
+                "INVALID_RESPONSE",
+                exception.Message,
+                "authenticators");
+        }
+    }
+
+    public async Task<SignApiSystemInfoResponse> GetSystemInfoAsync(
+        CancellationToken cancellationToken = default)
+    {
+        var requestStarted = 0L;
+        using var response = await SendAsync(
+            HttpMethod.Get,
+            "info",
+            cancellationToken: cancellationToken,
+            configureRequest: request =>
+            {
+                requestStarted = Stopwatch.GetTimestamp();
+                var authorization = request.Headers.Authorization;
+                logger?.LogInformation(
+                    "Temporary SIGN System Info request. Method={Method} Url={Url} Accept={Accept} Authorization={Authorization} ContentType={ContentType} BodyPresent={BodyPresent} HeaderNames={HeaderNames} TraceId={TraceId}",
+                    request.Method.Method,
+                    request.RequestUri,
+                    string.Join(", ", request.Headers.Accept.Select(value => value.ToString())),
+                    authorization is null ? "(missing)" : $"{authorization.Scheme} [REDACTED]",
+                    request.Content?.Headers.ContentType?.ToString() ?? "(none)",
+                    request.Content is not null,
+                    string.Join(", ", request.Headers.Select(header => header.Key).OrderBy(name => name, StringComparer.OrdinalIgnoreCase)),
+                    Activity.Current?.TraceId.ToString());
+            });
+
+        var body = await response.Content.ReadAsStringAsync(cancellationToken);
+        SignApiRequestException? requestException = response.IsSuccessStatusCode
+            ? null
+            : CreateRequestException(response, body);
+        logger?.LogInformation(
+            "Temporary SIGN System Info response. StatusCode={StatusCode} ReasonPhrase={ReasonPhrase} ResponseContentType={ResponseContentType} ProviderRequestId={ProviderRequestId} ProviderErrorCode={ProviderErrorCode} BodyPresent={BodyPresent} BodyLength={BodyLength} DurationMs={DurationMs} TraceId={TraceId}",
+            (int)response.StatusCode,
+            SanitizeLogValue(response.ReasonPhrase, 128),
+            response.Content.Headers.ContentType?.ToString(),
+            GetProviderRequestId(response),
+            GetSafeProviderErrorCode(requestException?.SafeCode),
+            !string.IsNullOrEmpty(body),
+            body.Length,
+            requestStarted == 0 ? 0 : Stopwatch.GetElapsedTime(requestStarted).TotalMilliseconds,
+            Activity.Current?.TraceId.ToString());
+
+        if (requestException is not null)
+        {
+            throw requestException;
+        }
+
+        if (string.IsNullOrWhiteSpace(body))
+        {
+            throw CreateInvalidSystemInfoResponse(
+                response,
+                body,
+                "The provider system information response was empty.");
+        }
+
+        try
+        {
+            using var document = JsonDocument.Parse(body);
+            var root = document.RootElement;
+            if (root.ValueKind != JsonValueKind.Object)
+            {
+                throw CreateInvalidSystemInfoResponse(
+                    response,
+                    body,
+                    "The provider system information response was not a JSON object.");
+            }
+
+            var build = TryGetProperty(root, "build", out var buildElement) &&
+                buildElement.ValueKind == JsonValueKind.Object
+                ? new SignApiBuildInfo(
+                    GetOptionalProperty(buildElement, "artifact"),
+                    GetOptionalProperty(buildElement, "name"),
+                    GetOptionalProperty(buildElement, "time"),
+                    GetOptionalProperty(buildElement, "version"),
+                    GetOptionalProperty(buildElement, "group"))
+                : null;
+
+            return new SignApiSystemInfoResponse(build, root.Clone());
+        }
+        catch (JsonException exception)
+        {
+            throw new SignApiRequestException(
+                HttpStatusCode.BadGateway,
+                response.ReasonPhrase,
+                response.Content.Headers.ContentType?.ToString(),
+                body,
+                "The provider system information response was invalid.",
+                "INVALID_RESPONSE",
+                exception.Message,
+                "info");
+        }
+    }
+
+    public async Task<ProviderCertificateListResponse> GetCertificatesAsync(
         string xSignerId,
         CancellationToken cancellationToken = default)
     {
@@ -108,13 +316,32 @@ public sealed class SignApiClient(
 
         if (string.IsNullOrWhiteSpace(body))
         {
-            return [];
+            using var emptyDocument = JsonDocument.Parse("[]");
+            return new ProviderCertificateListResponse(
+                Array.Empty<ProviderCertificate>(),
+                emptyDocument.RootElement.Clone());
         }
 
         try
         {
+            using var document = JsonDocument.Parse(body);
+            if (document.RootElement.ValueKind != JsonValueKind.Array)
+            {
+                throw new SignApiRequestException(
+                    HttpStatusCode.BadGateway,
+                    response.ReasonPhrase,
+                    response.Content.Headers.ContentType?.ToString(),
+                    body,
+                    "The provider certificate list response was invalid.",
+                    "INVALID_RESPONSE",
+                    "The provider response was not an array.",
+                    "certificates");
+            }
+
             var certificates = JsonSerializer.Deserialize<List<ProviderCertificate>>(body, DeserializationOptions);
-            return certificates ?? [];
+            return new ProviderCertificateListResponse(
+                certificates?.ToArray() ?? Array.Empty<ProviderCertificate>(),
+                document.RootElement.Clone());
         }
         catch (JsonException exception)
         {
@@ -206,7 +433,7 @@ public sealed class SignApiClient(
         }
     }
 
-    public async Task<IReadOnlyList<ProviderCertificateChainItem>> GetCertificateChainAsync(
+    public async Task<ProviderCertificateChainResponse> GetCertificateChainAsync(
         string certificateId,
         string signerId,
         CancellationToken cancellationToken = default)
@@ -275,7 +502,8 @@ public sealed class SignApiClient(
                     relativePath);
             }
 
-            if (JsonDocument.Parse(body).RootElement.ValueKind != JsonValueKind.Array)
+            using var document = JsonDocument.Parse(body);
+            if (document.RootElement.ValueKind != JsonValueKind.Array)
             {
                 throw new SignApiRequestException(
                     HttpStatusCode.BadGateway,
@@ -288,7 +516,7 @@ public sealed class SignApiClient(
                     relativePath);
             }
 
-            return chain;
+            return new ProviderCertificateChainResponse(chain, document.RootElement.Clone());
         }
         catch (JsonException exception)
         {
@@ -316,6 +544,90 @@ public sealed class SignApiClient(
             problem.Code,
             problem.Detail,
             response.RequestMessage?.RequestUri?.PathAndQuery);
+    }
+
+    private static SignApiRequestException CreateInvalidSystemInfoResponse(
+        HttpResponseMessage response,
+        string body,
+        string detail) =>
+        new(
+            HttpStatusCode.BadGateway,
+            response.ReasonPhrase,
+            response.Content.Headers.ContentType?.ToString(),
+            body,
+            "The provider system information response was invalid.",
+            "INVALID_RESPONSE",
+            detail,
+            "info");
+
+    private static string? GetProviderRequestId(HttpResponseMessage response)
+    {
+        string[] candidateHeaders =
+        [
+            "X-Correlation-ID",
+            "X-Request-ID",
+            "Request-ID",
+            "X-Trace-ID",
+        ];
+        foreach (var headerName in candidateHeaders)
+        {
+            if (response.Headers.TryGetValues(headerName, out var values))
+            {
+                var requestId = values.FirstOrDefault();
+                if (!string.IsNullOrWhiteSpace(requestId) &&
+                    requestId.Length <= 128 &&
+                    requestId.All(character =>
+                        char.IsAsciiLetterOrDigit(character) ||
+                        character is '-' or '_' or ':' or '.'))
+                {
+                    return requestId;
+                }
+            }
+        }
+
+        return null;
+    }
+
+    private static string? GetSafeProviderErrorCode(string? code) =>
+        !string.IsNullOrWhiteSpace(code) &&
+        code.Length <= 64 &&
+        code.All(character =>
+            char.IsAsciiLetterOrDigit(character) ||
+            character is '-' or '_' or '.')
+            ? code
+            : null;
+
+    private static string? SanitizeLogValue(string? value, int maxLength)
+    {
+        if (value is null)
+        {
+            return null;
+        }
+
+        return new string(value
+            .Where(character => !char.IsControl(character))
+            .Take(maxLength)
+            .ToArray());
+    }
+
+    private static JsonElement? GetOptionalProperty(JsonElement element, string propertyName) =>
+        TryGetProperty(element, propertyName, out var value)
+            ? value.Clone()
+            : null;
+
+    private static bool TryGetProperty(JsonElement element, string propertyName, out JsonElement value)
+    {
+        foreach (var property in element.EnumerateObject())
+        {
+            if (string.Equals(property.Name, propertyName, StringComparison.OrdinalIgnoreCase))
+            {
+                value = property.Value;
+                return true;
+            }
+        }
+
+        value = default;
+        return false;
     }
 
     private static SignApiProviderProblem TryParseProviderProblem(string body)

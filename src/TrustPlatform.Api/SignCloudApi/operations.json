@@ -1,0 +1,308 @@
+[
+  {
+    "id": "insertenvelop-fes-visto-e-freetext-fea-otp-stranger",
+    "label": "FES Visto e freeText + FEA OTP Stranger",
+    "area": "insertEnvelop",
+    "method": "POST",
+    "relativePath": "/api/v5r1/m2m/envelopes",
+    "pathParameters": [],
+    "queryParameters": [],
+    "bodyTemplate": "{\n    \"envelope\": {\n\t\t\"externalId\": \"{{EnvelopeID}}\",\n\t\t\"UseType\": \"CORPORATE\",\n\t\t\"subject\": \"Document signature FES Visto + FEA\",\n\t\t\"sendingMode\": \"IMMEDIATE\",\n\t\t\"starred\": false,\n\t\t\"confString\": null,\n\t\t\"loadedFor\": \"ts.presales\",\n\t\t\"joinDocuments\": null,\n\t\t\"documents\": [\n\t\t\t{\n\t\t\t\t\"externalId\": \"{{EnvelopeID}}_1\",\n\t\t\t\t\"title\": \"{{Doc1_Title}}\",\n\t\t\t\t\"mimeType\": \"application/pdf\",\n\t\t\t\t\"originalFname\": \"{{Doc1_FName}}\",\n\t\t\t\t\"uri\": null,\n\t\t\t\t\"bytes\": null\n\t\t\t}\n\t\t],\n\t\t\"docClass\": null,\n\t\t\"procDef\": {\n\t\t\t\"newUsers\": [\n\t\t\t\t{\n\t\t\t\t\t\"username\": \"{{Stranger_email}}\",\n\t\t\t\t\t\"email\": \"{{Stranger_email}}\",\n\t\t\t\t\t\"externalId\": \"{{Stranger_email}}\",\n\t\t\t\t\t\"phoneNumber\": \"{{Stranger_Phone}}\",\n\t\t\t\t\t\"name\": \"{{Stranger_Name}}\",\n\t\t\t\t\t\"surname\": \"{{Stranger_Surename}}\",\n\t\t\t\t\t\"serialType\": \"TIN\",\n\t\t\t\t\t\"fiscalCode\": \"CNTRCR84S06H501L\",\n\t\t\t\t\t\"countryCode\":\"it\",\n\t\t\t\t\t\"emailLanguage\": \"it\",\n\t\t\t\t\t\"roles\": [\n\t\t\t\t\t\t\"STRANGER\"\n                    ], \n\t\t\t\t\t\"newUserStrategy\": \"ACCEPT_ALWAYS\"\n\t\t\t\t}\n\t\t\t],\n\t\t\t\"tasks\":[\n\t\t\t\t{\n\t\t\t\t\t\"type\": \"HUMAN\",\n\t\t\t\t\t\"confString\": \"{\\\"receiveInvitationMailToSign\\\":true,\\\"receiveCompletedEnvelopeMail\\\":true}\",\n\t\t\t\t\t\"order\": 1,\n\t\t\t\t\t\"actorExpr\": \"{{corporateUser}}U\",\n\t\t\t\t\t\"signatureType\": \"SIMPLE\",\n\t\t\t\t\t\"action\": \"WORK\",\n\t\t\t\t\t\"howMany\": 1,\n\t\t\t\t\t\"actionDefs\": [\n\t\t\t\t\t\t{\n                            \"appearance\": {\n                                \"blankSignatureFieldName\": null,\n                                \"coordAppearance\": {\n                                    \"llx\": 100,\n                                    \"lly\": 110,\n                                    \"page\": 1,\n                                    \"urx\": 250,\n                                    \"ury\": 150\n                                },\n\t\t\t\t\t\t\t\t\"tagAppearance\": null,\n                                \"invisible\": false\n                            },\n                            \"confString\": \"{\\\"labeltext\\\":\\\"Campo free text\\\"}\",\n                            \"docExternalId\": \"{{EnvelopeID}}_1\",\n                            \"mandatory\": true,\n                            \"type\": \"FREE_TEXT\"\n                        },\n\t\t\t\t\t\t{\n                            \"appearance\": {\n                                \"blankSignatureFieldName\": null,\n                                \"coordAppearance\": {\n                                    \"llx\": 100,\n                                    \"lly\": 110,\n                                    \"page\": 1,\n                                    \"urx\": 250,\n                                    \"ury\": 150\n                                },\n                                \"invisible\": true,\n                                \"tagAppearance\": null\n                            },\n                            \"confString\": null,\n                            \"docExternalId\": \"{{EnvelopeID}}_1\",\n                            \"mandatory\": true,\n                            \"type\": \"VIEW\"\n                        }\n\t\t\t\t\t]\n\t\t\t\t},\n                {\n                    \"action\": \"WORK\",\n                    \"actionDefs\": [\n                        {\n                            \"appearance\": {\n                                \"blankSignatureFieldName\": null,\n                                \"tagAppearance\": {\n                                    \"cornerType\": \"SINGLE_BOTTOM_LEFT_CORNER_TYPE\",\n                                    \"startTagPattern\": \"{{Doc1_Tag}}\",\n                                    \"xoffset\": 0.0,\n                                    \"yoffset\": 0.0\n                                },\n                                \"invisible\": false\n                            },\n                            \"confString\": null,\n                            \"docExternalId\": \"{{EnvelopeID}}_1\",\n                            \"mandatory\": true,\n                            \"type\": \"SIGN\"\n                        }\n                    ],\n                    \"actorExpr\": \"{{Stranger_email}}U\",\n                    \"howMany\": 1,\n                    \"order\": 2,\n                    \"type\": \"HUMAN\",\n                    \"signatureType\": \"FEA_OTP\"\n                }\n\t\t\t]\n\t\t}\n\t},\n\t\"usersInCC\": null,\n\t\"responseWithEnvelope\": false\n}",
+    "bodyParameters": [
+      "EnvelopeID",
+      "Doc1_Title",
+      "Doc1_FName",
+      "Stranger_email",
+      "Stranger_Phone",
+      "Stranger_Name",
+      "Stranger_Surename",
+      "corporateUser",
+      "Doc1_Tag"
+    ],
+    "fileFields": [
+      "{{EnvelopeID}}_1"
+    ]
+  },
+  {
+    "id": "insertenvelop-fes-pin-classe-documentale",
+    "label": "FES + PIN + Classe Documentale",
+    "area": "insertEnvelop",
+    "method": "POST",
+    "relativePath": "/api/v5r1/m2m/envelopes",
+    "pathParameters": [],
+    "queryParameters": [],
+    "bodyTemplate": "{\n    \"envelope\": {\n\t\t\"externalId\": \"{{EnvelopeID}}\",\n\t\t\"UseType\": \"CORPORATE\",\n\t\t\"subject\": \"Document signature FES + Classe documentale\",\n\t\t\"sendingMode\": \"IMMEDIATE\",\n\t\t\"starred\": false,\n\t\t\"confString\": null,\n\t\t\"loadedFor\": \"ts.presales\",\n\t\t\"joinDocuments\": null,\n\t\t\"documents\": [\n\t\t\t{\n\t\t\t\t\"externalId\": \"{{EnvelopeID}}_1\",\n\t\t\t\t\"title\": \"{{Doc1_Title}}\",\n\t\t\t\t\"mimeType\": \"application/pdf\",\n\t\t\t\t\"originalFname\": \"{{Doc1_FName}}\",\n\t\t\t\t\"uri\": null,\n\t\t\t\t\"bytes\": null\n\t\t\t}\n\t\t],\n\t\t\"docClass\": {\n            \"id\": \"23\",\n            \"name\": \"RDA\",\n            \"fields\": [\n                {\n                    \"textValue\": \"nome fornitore\",\n                    \"name\": \"nome_fornitore\"\n                },\n                {\n                    \"textValue\": \"Oda\",\n                    \"name\": \"Oda\"\n                },\n                {\n                    \"dateValue\": \"1684180738\",\n                    \"name\": \"DATE\"\n                },\n                {\n                    \"numericValue\": \"1000\",\n                    \"name\": \"VALUE\"\n                }\n            ]\n        },\n\t\t\"procDef\": {\n\t\t\t\"tasks\":[\n\t\t\t\t{\n\t\t\t\t\t\"type\": \"HUMAN\",\n\t\t\t\t\t\"confString\": \"{\\\"receiveInvitationMailToSign\\\":true,\\\"receiveCompletedEnvelopeMail\\\":true}\",\n\t\t\t\t\t\"order\": 1,\n\t\t\t\t\t\"actorExpr\": \"{{corporateUser}}U\",\n\t\t\t\t\t\"signatureType\": \"SIMPLE\",\n\t\t\t\t\t\"action\": \"WORK\",\n\t\t\t\t\t\"howMany\": 1,\n\t\t\t\t\t\"actionDefs\": [\n\t\t\t\t\t\t{\n\t\t\t\t\t\t\t\"docExternalId\": \"{{EnvelopeID}}_1\",\n\t\t\t\t\t\t\t\"type\": \"SIGN\",\n\t\t\t\t\t\t\t\"mandatory\": true,\n\t\t\t\t\t\t\t\"confString\": null,\n\t\t\t\t\t\t\t\"appearance\": {\n\t\t\t\t\t\t\t\t\"invisible\": false,\n\t\t\t\t\t\t\t\t\"annotationContent\": null,\n\t\t\t\t\t\t\t\t\"blankSignatureFieldName\": null,\n\t\t\t\t\t\t\t\t\"tagAppearance\": {\n                                    \"cornerType\": \"SINGLE_BOTTOM_LEFT_CORNER_TYPE\",\n\t\t\t\t\t\t\t\t\t\"startTagPattern\": \"{{Doc1_Tag}}\",\n                                    \"xoffset\": 0.0,\n                                    \"yoffset\": 0.0\n                                }\n\t\t\t\t\t\t\t}\n\t\t\t\t\t\t}\n\t\t\t\t\t]\n\t\t\t\t}\n\t\t\t]\n\t\t}\n\t},\n\t\"usersInCC\": null,\n\t\"responseWithEnvelope\": false\n}",
+    "bodyParameters": [
+      "EnvelopeID",
+      "Doc1_Title",
+      "Doc1_FName",
+      "corporateUser",
+      "Doc1_Tag"
+    ],
+    "fileFields": [
+      "{{EnvelopeID}}_1"
+    ]
+  },
+  {
+    "id": "insertenvelop-fea-stranger-quickstart-loadedfor",
+    "label": "FEA + Stranger + QuickStart + LoadedFor",
+    "area": "insertEnvelop",
+    "method": "POST",
+    "relativePath": "/api/v5r1/m2m/envelopes",
+    "pathParameters": [],
+    "queryParameters": [],
+    "bodyTemplate": "{\n    \"envelope\": {\n\t\t\"externalId\": \"{{EnvelopeID}}\",\n\t\t\"UseType\": \"CORPORATE\",\n\t\t\"subject\": \"Document signature FEA SelfID\",\n\t\t\"sendingMode\": \"IMMEDIATE\",\n\t\t\"starred\": false,\n\t\t\"confString\": null,\n\t\t\"loadedFor\": \"ts.presales\",\n\t\t\"joinDocuments\": null,\n\t\t\"documents\": [\n\t\t\t{\n\t\t\t\t\"externalId\": \"{{EnvelopeID}}_1\",\n\t\t\t\t\"title\": \"{{Doc1_Title}}\",\n\t\t\t\t\"mimeType\": \"application/pdf\",\n\t\t\t\t\"originalFname\": \"{{Doc1_FName}}\",\n\t\t\t\t\"uri\": null,\n\t\t\t\t\"bytes\": null\n\t\t\t}\n\t\t],\n\t\t\"docClass\": null,\n\t\t\"procDef\": {\n\t\t\t\"newUsers\": [\n\t\t\t\t{\n\t\t\t\t\t\"username\": \"{{Stranger_email}}\",\n\t\t\t\t\t\"email\": \"{{Stranger_email}}\",\n\t\t\t\t\t\"externalId\": \"{{Stranger_email}}\",\n\t\t\t\t\t\"phoneNumber\": \"{{Stranger_Phone}}\",\n\t\t\t\t\t\"name\": \"{{Stranger_Name}}\",\n\t\t\t\t\t\"surname\": \"{{Stranger_Surename}}\",\n\t\t\t\t\t\"countryCode\":\"it\",\n\t\t\t\t\t\"emailLanguage\": \"it\",\n\t\t\t\t\t\"roles\": [\n\t\t\t\t\t\t\"STRANGER\"\n                    ], \n\t\t\t\t\t\"newUserStrategy\": \"ACCEPT_ALWAYS\"\n\t\t\t\t}\n\t\t\t],\n\t\t\t\"tasks\":[\n\t\t\t\t{\n\t\t\t\t\t\"type\": \"HUMAN\",\n\t\t\t\t\t\"confString\": \"{\\\"receiveInvitationMailToSign\\\":true,\\\"receiveCompletedEnvelopeMail\\\":true}\",\n\t\t\t\t\t\"order\": 1,\n\t\t\t\t\t\"actorExpr\": \"{{Stranger_email}}U\",\n\t\t\t\t\t\"signatureType\": \"QUICKSTART_FEA\",\n\t\t\t\t\t\"action\": \"WORK\",\n\t\t\t\t\t\"howMany\": 1,\n\t\t\t\t\t\"actionDefs\": [\n\t\t\t\t\t\t{\n\t\t\t\t\t\t\t\"docExternalId\": \"{{EnvelopeID}}_1\",\n\t\t\t\t\t\t\t\"type\": \"SIGN\",\n\t\t\t\t\t\t\t\"mandatory\": true,\n\t\t\t\t\t\t\t\"confString\": null,\n\t\t\t\t\t\t\t\"appearance\": {\n\t\t\t\t\t\t\t\t\"invisible\": false,\n\t\t\t\t\t\t\t\t\"annotationContent\": null,\n\t\t\t\t\t\t\t\t\"blankSignatureFieldName\": null,\n\t\t\t\t\t\t\t\t\"tagAppearance\": {\n                                    \"cornerType\": \"SINGLE_BOTTOM_LEFT_CORNER_TYPE\",\n\t\t\t\t\t\t\t\t\t\"startTagPattern\": \"{{Doc1_Tag}}\",\n                                    \"xoffset\": 0.0,\n                                    \"yoffset\": 0.0\n                                }\n\t\t\t\t\t\t\t}\n\t\t\t\t\t\t}\n\t\t\t\t\t]\n\t\t\t\t}\n\t\t\t]\n\t\t}\n\t},\n\t\"usersInCC\": null,\n\t\"responseWithEnvelope\": false\n}",
+    "bodyParameters": [
+      "EnvelopeID",
+      "Doc1_Title",
+      "Doc1_FName",
+      "Stranger_email",
+      "Stranger_Phone",
+      "Stranger_Name",
+      "Stranger_Surename",
+      "Doc1_Tag"
+    ],
+    "fileFields": [
+      "{{EnvelopeID}}_1"
+    ]
+  },
+  {
+    "id": "insertenvelop-feq-stranger-quickstart-loadedfor",
+    "label": "FEQ + Stranger + QuickStart + LoadedFor",
+    "area": "insertEnvelop",
+    "method": "POST",
+    "relativePath": "/api/v5r1/m2m/envelopes",
+    "pathParameters": [],
+    "queryParameters": [],
+    "bodyTemplate": "{\n    \"envelope\": {\n\t\t\"externalId\": \"{{EnvelopeID}}\",\n\t\t\"UseType\": \"CORPORATE\",\n\t\t\"subject\": \"Document signature FEQ QS Stranger\",\n\t\t\"sendingMode\": \"IMMEDIATE\",\n\t\t\"starred\": false,\n\t\t\"confString\": null,\n\t\t\"loadedFor\": \"ts.presales\",\n\t\t\"joinDocuments\": null,\n\t\t\"documents\": [\n\t\t\t{\n\t\t\t\t\"externalId\": \"{{EnvelopeID}}_1\",\n\t\t\t\t\"title\": \"{{Doc1_Title}}\",\n\t\t\t\t\"mimeType\": \"application/pdf\",\n\t\t\t\t\"originalFname\": \"{{Doc1_FName}}\",\n\t\t\t\t\"uri\": null,\n\t\t\t\t\"bytes\": null\n\t\t\t}\n\t\t],\n\t\t\"docClass\": null,\n\t\t\"procDef\": {\n\t\t\t\"newUsers\": [\n\t\t\t\t{\n\t\t\t\t\t\"username\": \"{{Stranger_email}}\",\n\t\t\t\t\t\"email\": \"{{Stranger_email}}\",\n\t\t\t\t\t\"externalId\": \"{{Stranger_email}}\",\n\t\t\t\t\t\"phoneNumber\": \"{{Stranger_Phone}}\",\n\t\t\t\t\t\"name\": \"{{Stranger_Name}}\",\n\t\t\t\t\t\"surname\": \"{{Stranger_Surename}}\",\n\t\t\t\t\t\"countryCode\":\"it\",\n\t\t\t\t\t\"emailLanguage\": \"it\",\n\t\t\t\t\t\"roles\": [\n\t\t\t\t\t\t\"STRANGER\"\n                    ], \n\t\t\t\t\t\"newUserStrategy\": \"ACCEPT_ALWAYS\"\n\t\t\t\t}\n\t\t\t],\n\t\t\t\"tasks\":[\n\t\t\t\t{\n\t\t\t\t\t\"type\": \"HUMAN\",\n\t\t\t\t\t\"confString\": \"{\\\"receiveInvitationMailToSign\\\":true,\\\"receiveCompletedEnvelopeMail\\\":true,\\\"requiredIdentification\\\":true}\",\n\t\t\t\t\t\"order\": 1,\n\t\t\t\t\t\"actorExpr\": \"{{Stranger_email}}U\",\n\t\t\t\t\t\"signatureType\": \"QUALIFIED_PDF\",\n\t\t\t\t\t\"action\": \"WORK\",\n\t\t\t\t\t\"howMany\": 1,\n\t\t\t\t\t\"actionDefs\": [\n\t\t\t\t\t\t{\n\t\t\t\t\t\t\t\"docExternalId\": \"{{EnvelopeID}}_1\",\n\t\t\t\t\t\t\t\"type\": \"SIGN\",\n\t\t\t\t\t\t\t\"mandatory\": true,\n\t\t\t\t\t\t\t\"confString\": null,\n\t\t\t\t\t\t\t\"appearance\": {\n\t\t\t\t\t\t\t\t\"invisible\": false,\n\t\t\t\t\t\t\t\t\"annotationContent\": null,\n\t\t\t\t\t\t\t\t\"blankSignatureFieldName\": null,\n\t\t\t\t\t\t\t\t\"tagAppearance\": {\n                                    \"cornerType\": \"SINGLE_BOTTOM_LEFT_CORNER_TYPE\",\n\t\t\t\t\t\t\t\t\t\"startTagPattern\": \"{{Doc1_Tag}}\",\n                                    \"xoffset\": 0.0,\n                                    \"yoffset\": 0.0\n                                }\n\t\t\t\t\t\t\t}\n\t\t\t\t\t\t}\n\t\t\t\t\t]\n\t\t\t\t}\n\t\t\t]\n\t\t}\n\t},\n\t\"usersInCC\": null,\n\t\"responseWithEnvelope\": false\n}",
+    "bodyParameters": [
+      "EnvelopeID",
+      "Doc1_Title",
+      "Doc1_FName",
+      "Stranger_email",
+      "Stranger_Phone",
+      "Stranger_Name",
+      "Stranger_Surename",
+      "Doc1_Tag"
+    ],
+    "fileFields": [
+      "{{EnvelopeID}}_1"
+    ]
+  },
+  {
+    "id": "insertenvelop-feq-quickstart",
+    "label": "FEQ + QuickStart",
+    "area": "insertEnvelop",
+    "method": "POST",
+    "relativePath": "/api/v5r1/m2m/envelopes",
+    "pathParameters": [],
+    "queryParameters": [],
+    "bodyTemplate": "{\n    \"envelope\": {\n\t\t\"externalId\": \"{{EnvelopeID}}\",\n\t\t\"UseType\": \"CORPORATE\",\n\t\t\"subject\": \"Document signature FEQ QS\",\n\t\t\"sendingMode\": \"IMMEDIATE\",\n\t\t\"starred\": false,\n\t\t\"confString\": null,\n\t\t\"joinDocuments\": null,\n\t\t\"documents\": [\n\t\t\t{\n\t\t\t\t\"externalId\": \"{{EnvelopeID}}_1\",\n\t\t\t\t\"title\": \"{{Doc1_Title}}\",\n\t\t\t\t\"mimeType\": \"application/pdf\",\n\t\t\t\t\"originalFname\": \"{{Doc1_FName}}\",\n\t\t\t\t\"uri\": null,\n\t\t\t\t\"bytes\": null\n\t\t\t}\n\t\t],\n\t\t\"docClass\": null,\n\t\t\"procDef\": {\n\t\t\t\"tasks\":[\n\t\t\t\t{\n\t\t\t\t\t\"type\": \"HUMAN\",\n\t\t\t\t\t\"confString\": \"{\\\"receiveInvitationMailToSign\\\":true,\\\"receiveCompletedEnvelopeMail\\\":true,\\\"requiredIdentification\\\":true}\",\n\t\t\t\t\t\"order\": 1,\n\t\t\t\t\t\"actorExpr\": \"{{corporateUser}}U\",\n\t\t\t\t\t\"signatureType\": \"QUALIFIED_PDF\",\n\t\t\t\t\t\"action\": \"WORK\",\n\t\t\t\t\t\"howMany\": 1,\n\t\t\t\t\t\"actionDefs\": [\n\t\t\t\t\t\t{\n\t\t\t\t\t\t\t\"docExternalId\": \"{{EnvelopeID}}_1\",\n\t\t\t\t\t\t\t\"type\": \"SIGN\",\n\t\t\t\t\t\t\t\"mandatory\": true,\n\t\t\t\t\t\t\t\"confString\": null,\n\t\t\t\t\t\t\t\"appearance\": {\n\t\t\t\t\t\t\t\t\"invisible\": false,\n\t\t\t\t\t\t\t\t\"annotationContent\": null,\n\t\t\t\t\t\t\t\t\"blankSignatureFieldName\": null,\n\t\t\t\t\t\t\t\t\"tagAppearance\": {\n                                    \"cornerType\": \"SINGLE_BOTTOM_LEFT_CORNER_TYPE\",\n\t\t\t\t\t\t\t\t\t\"startTagPattern\": \"{{Doc1_Tag}}\",\n                                    \"xoffset\": 0.0,\n                                    \"yoffset\": 0.0\n                                }\n\t\t\t\t\t\t\t}\n\t\t\t\t\t\t}\n\t\t\t\t\t]\n\t\t\t\t},\n\t\t\t\t{\n\t\t\t\t\t\"type\": \"AUTO\",\n                    \"action\": \"SEND_MAIL\",\n\t\t\t\t\t\"order\": 2,\n                    \"howMany\": 1,\n\t\t\t\t\t\"sendMailMessage\": {\n\t\t\t\t\t\t\"subject\": \"test subject\",\n\t\t\t\t\t\t\"bodyMail\": \"test body\",\n\t\t\t\t\t\t\"sendMailDocumentList\": [\n\t\t\t\t\t\t\t{\n\t\t\t\t\t\t\t\t\"externalDocId\": \"{{EnvelopeID}}_1\",\n\t\t\t\t\t\t\t\t\"document\": {\n\t\t\t\t\t\t\t\t\t\"externalId\": \"{{EnvelopeID}}_1\",\n\t\t\t\t\t\t\t\t\t\"title\": \"{{Doc1_Title}}\",\n\t\t\t\t\t\t\t\t\t\"mimeType\": \"application/pdf\",\n\t\t\t\t\t\t\t\t\t\"originalFname\": \"{{Doc1_FName}}\",\n\t\t\t\t\t\t\t\t\t\"uri\": null,\n\t\t\t\t\t\t\t\t\t\"bytes\": null\n\t\t\t\t\t\t\t\t}\n\t\t\t\t\t\t\t}\n\t\t\t\t\t\t],\n\t\t\t\t\t\t\"sendMailRecipientList\": [\n\t\t\t\t\t\t\t{\n\t\t\t\t\t\t\t\t\"email\": \"{{Stranger_email}}\",\n\t\t\t\t\t\t\t\t\"extUserId\": \"{{Stranger_email}}\",\n\t\t\t\t\t\t\t\t\"typeRecipient\": \"TO\"\n\t\t\t\t\t\t\t}\n\t\t\t\t\t\t]\n\t\t\t\t\t}\n                }\n\t\t\t]\n\t\t}\n\t},\n\t\"usersInCC\": null,\n\t\"responseWithEnvelope\": false\n}",
+    "bodyParameters": [
+      "EnvelopeID",
+      "Doc1_Title",
+      "Doc1_FName",
+      "corporateUser",
+      "Doc1_Tag",
+      "Stranger_email"
+    ],
+    "fileFields": [
+      "{{EnvelopeID}}_1"
+    ]
+  },
+  {
+    "id": "insertenvelop-fea-grafometrica",
+    "label": "FEA Grafometrica",
+    "area": "insertEnvelop",
+    "method": "POST",
+    "relativePath": "/api/v5r1/m2m/envelopes",
+    "pathParameters": [],
+    "queryParameters": [],
+    "bodyTemplate": "{\n    \"envelope\": {\n\t\t\"externalId\": \"{{EnvelopeID}}\",\n\t\t\"UseType\": \"CORPORATE\",\n\t\t\"subject\": \"Document signature FEA Grapho\",\n\t\t\"sendingMode\": \"IMMEDIATE\",\n\t\t\"starred\": false,\n\n\t\t\"confString\": null,\n\t\t\"joinDocuments\": null,\n\t\t\"documents\": [\n\t\t\t{\n\t\t\t\t\"externalId\": \"{{EnvelopeID}}_1\",\n\t\t\t\t\"title\": \"{{Doc1_Title}}\",\n\t\t\t\t\"mimeType\": \"application/pdf\",\n\t\t\t\t\"originalFname\": \"{{Doc1_FName}}\",\n\t\t\t\t\"uri\": null,\n\t\t\t\t\"bytes\": null\n\t\t\t}\n\t\t],\n\t\t\"docClass\": null,\n\t\t\"procDef\": {\n\t\t\t\"tasks\":[\n\t\t\t\t{\n\t\t\t\t\t\"type\": \"THIRD_PARTY\",\n\t\t\t\t\t\"confString\": \"{\\\"receiveInvitationMailToSign\\\":true,\\\"receiveCompletedEnvelopeMail\\\":true}\",\n\t\t\t\t\t\"order\": 1,\n\t\t\t\t\t\"actorExpr\": \"{{corporateUser}}U\",\n\t\t\t\t\t\"signatureType\": \"GRAPHO_FEA\",\n\t\t\t\t\t\"action\": \"WORK\",\n\t\t\t\t\t\"howMany\": 1,\n\t\t\t\t\t\"actionDefs\": [\n\t\t\t\t\t\t{\n\t\t\t\t\t\t\t\"docExternalId\": \"{{EnvelopeID}}_1\",\n\t\t\t\t\t\t\t\"type\": \"GRAPHOMETRIC\",\n\t\t\t\t\t\t\t\"mandatory\": \"true\",\n\t\t\t\t\t\t\t\"confString\": \"{\\\"graphFieldName\\\":\\\"Riccardo Cantelli\\\",\\\"graphSignerName\\\":\\\"Riccardo Cantelli\\\",\\\"storeBiometricData\\\":true,\\\"graphEmail\\\":\\\"riccardo.cantelli@infocert.it\\\",\\\"graphFiscalCode\\\":\\\"CNTRCR84S06H501L\\\"}\",  \n\t\t\t\t\t\t\t\"appearance\": {\n\t\t\t\t\t\t\t\t\"invisible\": false,\n\t\t\t\t\t\t\t\t\"annotationContent\": null,\n\t\t\t\t\t\t\t\t\"blankSignatureFieldName\": \"SignatureFormField 6\"\n\t\t\t\t\t\t\t}\n\t\t\t\t\t\t}\n\t\t\t\t\t]\n\t\t\t\t}\n\t\t\t]\n\t\t}\n\t},\n\t\"usersInCC\": null,\n\t\"responseWithEnvelope\": false\n}",
+    "bodyParameters": [
+      "EnvelopeID",
+      "Doc1_Title",
+      "Doc1_FName",
+      "corporateUser"
+    ],
+    "fileFields": [
+      "{{EnvelopeID}}_1"
+    ]
+  },
+  {
+    "id": "insertenvelop-only-send-email",
+    "label": "Only Send Email",
+    "area": "insertEnvelop",
+    "method": "POST",
+    "relativePath": "/api/v5r1/m2m/envelopes",
+    "pathParameters": [],
+    "queryParameters": [],
+    "bodyTemplate": "{\n    \"envelope\": {\n\t\t\"externalId\": \"{{EnvelopeID}}\",\n\t\t\"UseType\": \"CORPORATE\",\n\t\t\"subject\": \"Document Send EMail\",\n\t\t\"sendingMode\": \"IMMEDIATE\",\n\t\t\"starred\": true,\n\t\t\"documents\": [\n\t\t\t{\n\t\t\t\t\"externalId\": \"{{EnvelopeID}}_1\",\n\t\t\t\t\"title\": \"{{Doc1_Title}}\",\n\t\t\t\t\"mimeType\": \"application/pdf\",\n\t\t\t\t\"originalFname\": \"{{Doc1_FName}}\",\n\t\t\t\t\"uri\": null,\n\t\t\t\t\"bytes\": null\n\t\t\t}\n\t\t],\n\t\t\"docClass\": null,\n\t\t\"commonMessages\": null,\n\t\t\"procDef\": {\n\t\t\t\"tasks\":[\n                {\n\t\t\t\t\t\"type\": \"AUTO\",\n                    \"action\": \"SEND_MAIL\",\n\t\t\t\t\t\"order\": 1,\n                    \"howMany\": 1,\n\t\t\t\t\t\"sendMailMessage\": {\n\t\t\t\t\t\t\"subject\": \"test subject\",\n\t\t\t\t\t\t\"bodyMail\": \"test body\",\n\t\t\t\t\t\t\"sendMailDocumentList\": [\n\t\t\t\t\t\t\t{\n\t\t\t\t\t\t\t\t\"externalDocId\": \"{{EnvelopeID}}_1\",\n\t\t\t\t\t\t\t\t\"document\": {\n\t\t\t\t\t\t\t\t\t\"externalId\": \"{{EnvelopeID}}_1\",\n\t\t\t\t\t\t\t\t\t\"title\": \"{{Doc1_Title}}\",\n\t\t\t\t\t\t\t\t\t\"mimeType\": \"application/pdf\",\n\t\t\t\t\t\t\t\t\t\"originalFname\": \"{{Doc1_FName}}\",\n\t\t\t\t\t\t\t\t\t\"uri\": null,\n\t\t\t\t\t\t\t\t\t\"bytes\": null\n\t\t\t\t\t\t\t\t}\n\t\t\t\t\t\t\t}\n\t\t\t\t\t\t],\n\t\t\t\t\t\t\"sendMailRecipientList\": [\n\t\t\t\t\t\t\t{\n\t\t\t\t\t\t\t\t\"email\": \"{{Stranger_email}}\",\n\t\t\t\t\t\t\t\t\"extUserId\": \"{{Stranger_email}}\",\n\t\t\t\t\t\t\t\t\"typeRecipient\": \"TO\"\n\t\t\t\t\t\t\t}\n\t\t\t\t\t\t]\n\t\t\t\t\t}\n                }\n\t\t\t]\n\t\t}\n\t},\n\t\"usersInCC\": null,\n\t\"responseWithEnvelope\": false\n}",
+    "bodyParameters": [
+      "EnvelopeID",
+      "Doc1_Title",
+      "Doc1_FName",
+      "Stranger_email"
+    ],
+    "fileFields": [
+      "{{EnvelopeID}}_1"
+    ]
+  },
+  {
+    "id": "insertenvelop-feq-quickstart-sendemail",
+    "label": "FEQ + QuickStart + SendEmail",
+    "area": "insertEnvelop",
+    "method": "POST",
+    "relativePath": "/api/v5r1/m2m/envelopes",
+    "pathParameters": [],
+    "queryParameters": [],
+    "bodyTemplate": "{\n    \"envelope\": {\n\t\t\"externalId\": \"{{EnvelopeID}}\",\n\t\t\"UseType\": \"CORPORATE\",\n\t\t\"subject\": \"Document signature FEQ QS + SendMail\",\n\t\t\"sendingMode\": \"IMMEDIATE\",\n\t\t\"starred\": false,\n\t\t\"confString\": null,\n\t\t\"joinDocuments\": null,\n\t\t\"documents\": [\n\t\t\t{\n\t\t\t\t\"externalId\": \"{{EnvelopeID}}_1\",\n\t\t\t\t\"title\": \"{{Doc1_Title}}\",\n\t\t\t\t\"mimeType\": \"application/pdf\",\n\t\t\t\t\"originalFname\": \"{{Doc1_FName}}\",\n\t\t\t\t\"uri\": null,\n\t\t\t\t\"bytes\": null\n\t\t\t}\n\t\t],\n\t\t\"docClass\": null,\n\t\t\"procDef\": {\n\t\t\t\"tasks\":[\n\t\t\t\t{\n\t\t\t\t\t\"type\": \"HUMAN\",\n\t\t\t\t\t\"confString\": \"{\\\"receiveInvitationMailToSign\\\":true,\\\"receiveCompletedEnvelopeMail\\\":true,\\\"requiredIdentification\\\":true}\",\n\t\t\t\t\t\"order\": 1,\n\t\t\t\t\t\"actorExpr\": \"{{corporateUser}}U\",\n\t\t\t\t\t\"signatureType\": \"QUALIFIED_PDF\",\n\t\t\t\t\t\"action\": \"WORK\",\n\t\t\t\t\t\"howMany\": 1,\n\t\t\t\t\t\"actionDefs\": [\n\t\t\t\t\t\t{\n\t\t\t\t\t\t\t\"docExternalId\": \"{{EnvelopeID}}_1\",\n\t\t\t\t\t\t\t\"type\": \"SIGN\",\n\t\t\t\t\t\t\t\"mandatory\": true,\n\t\t\t\t\t\t\t\"confString\": null,\n\t\t\t\t\t\t\t\"appearance\": {\n\t\t\t\t\t\t\t\t\"invisible\": false,\n\t\t\t\t\t\t\t\t\"annotationContent\": null,\n\t\t\t\t\t\t\t\t\"blankSignatureFieldName\": null,\n\t\t\t\t\t\t\t\t\"tagAppearance\": {\n                                    \"cornerType\": \"SINGLE_BOTTOM_LEFT_CORNER_TYPE\",\n\t\t\t\t\t\t\t\t\t\"startTagPattern\": \"{{Doc1_Tag}}\",\n                                    \"xoffset\": 0.0,\n                                    \"yoffset\": 0.0\n                                }\n\t\t\t\t\t\t\t}\n\t\t\t\t\t\t}\n\t\t\t\t\t]\n\t\t\t\t}\n\t\t\t]\n\t\t}\n\t},\n\t\"usersInCC\": null,\n\t\"responseWithEnvelope\": false\n}",
+    "bodyParameters": [
+      "EnvelopeID",
+      "Doc1_Title",
+      "Doc1_FName",
+      "corporateUser",
+      "Doc1_Tag"
+    ],
+    "fileFields": [
+      "{{EnvelopeID}}_1"
+    ]
+  },
+  {
+    "id": "insertenvelop-fes-draft-no-doc",
+    "label": "FES DRAFT No Doc",
+    "area": "insertEnvelop",
+    "method": "POST",
+    "relativePath": "/api/v5r1/m2m/envelopes",
+    "pathParameters": [],
+    "queryParameters": [],
+    "bodyTemplate": "{\n    \"envelope\": {\n        \"useType\": \"CORPORATE\",\n        \"externalId\": \"{{EnvelopeID}}\",\n        \"subject\": \"Document signature FES Draft\",\n        \"starred\": \"false\",\n        \"sendingMode\": \"DRAFT\",\n        \"documents\": [],\n        \"procDef\": {\n            \"newUsers\": null,\n            \"tasks\": [\n                {\n                    \"type\": \"HUMAN\",\n                    \"order\": 1,\n                    \"signatureType\": \"SIMPLE\",\n                    \"actorExpr\": \"{{corporateUser}}U\",\n                    \"action\": \"WORK\",\n                    \"howMany\": 1\n                }\n            ]\n        }\n    },\n    \"usersInCC\": null,\n    \"responseWithEnvelope\": true\n}",
+    "bodyParameters": [
+      "EnvelopeID",
+      "corporateUser"
+    ],
+    "fileFields": []
+  },
+  {
+    "id": "insertenvelop-fes-allegati",
+    "label": "FES + Allegati",
+    "area": "insertEnvelop",
+    "method": "POST",
+    "relativePath": "/api/v5r1/m2m/envelopes",
+    "pathParameters": [],
+    "queryParameters": [],
+    "bodyTemplate": "{\n    \"envelope\": {\n\t\t\"externalId\": \"{{EnvelopeID}}\",\n\t\t\"UseType\": \"CORPORATE\",\n\t\t\"subject\": \"Document signature FES + Allegati\",\n\t\t\"sendingMode\": \"IMMEDIATE\",\n\t\t\"starred\": false,\n\t\t\"confString\": null,\n\t\t\"loadedFor\": \"ts.presales\",\n\t\t\"joinDocuments\": null,\n\t\t\"documents\": [\n\t\t\t{\n\t\t\t\t\"externalId\": \"{{EnvelopeID}}_1\",\n\t\t\t\t\"title\": \"{{Doc1_Title}}\",\n\t\t\t\t\"mimeType\": \"application/pdf\",\n\t\t\t\t\"originalFname\": \"{{Doc1_FName}}\",\n\t\t\t\t\"uri\": null,\n\t\t\t\t\"bytes\": null\n\t\t\t}\n\t\t],\n\t\t\"procDef\": {\n\t\t\t\"tasks\":[\n\t\t\t\t{\n\t\t\t\t\t\"type\": \"HUMAN\",\n\t\t\t\t\t\"confString\": \"{\\\"receiveInvitationMailToSign\\\":true,\\\"receiveCompletedEnvelopeMail\\\":true}\",\n\t\t\t\t\t\"order\": 1,\n\t\t\t\t\t\"actorExpr\": \"{{corporateUser}}U\",\n\t\t\t\t\t\"signatureType\": \"SIMPLE\",\n\t\t\t\t\t\"action\": \"WORK\",\n\t\t\t\t\t\"howMany\": 1,\n\t\t\t\t\t\"actionDefs\": [\n\t\t\t\t\t\t{\n\t\t\t\t\t\t\t\"docExternalId\": \"{{EnvelopeID}}_1\",\n\t\t\t\t\t\t\t\"type\": \"SIGN\",\n\t\t\t\t\t\t\t\"mandatory\": true,\n\t\t\t\t\t\t\t\"confString\": null,\n\t\t\t\t\t\t\t\"appearance\": {\n\t\t\t\t\t\t\t\t\"invisible\": false,\n\t\t\t\t\t\t\t\t\"annotationContent\": null,\n\t\t\t\t\t\t\t\t\"blankSignatureFieldName\": null,\n\t\t\t\t\t\t\t\t\"tagAppearance\": {\n                                    \"cornerType\": \"SINGLE_BOTTOM_LEFT_CORNER_TYPE\",\n\t\t\t\t\t\t\t\t\t\"startTagPattern\": \"{{Doc1_Tag}}\",\n                                    \"xoffset\": 0.0,\n                                    \"yoffset\": 0.0\n                                }\n\t\t\t\t\t\t\t}\n\t\t\t\t\t\t}\n\t\t\t\t\t],\n\t\t\t\t\t\"taskAttachements\": [\n\t\t\t\t\t\t{\n\t\t\t\t\t\t\t\"note\": \"DOC-ALLEGATO\",\n\t\t\t\t\t\t\t\"required\": true\n\t\t\t\t\t\t}\n\t\t\t\t\t]\n\t\t\t\t}\n\t\t\t]\n\t\t}\n\t},\n\t\"usersInCC\": null,\n\t\"responseWithEnvelope\": false\n}",
+    "bodyParameters": [
+      "EnvelopeID",
+      "Doc1_Title",
+      "Doc1_FName",
+      "corporateUser",
+      "Doc1_Tag"
+    ],
+    "fileFields": [
+      "{{EnvelopeID}}_1"
+    ]
+  },
+  {
+    "id": "insertenvelop-fes-visibility-restriction",
+    "label": "FES + Visibility Restriction",
+    "area": "insertEnvelop",
+    "method": "POST",
+    "relativePath": "/api/v5r1/m2m/envelopes",
+    "pathParameters": [],
+    "queryParameters": [],
+    "bodyTemplate": "{\n    \"envelope\": {\n\t\t\"externalId\": \"{{EnvelopeID}}\",\n\t\t\"UseType\": \"CORPORATE\",\n\t\t\"subject\": \"Document signature FES + Visibility Restriction\",\n\t\t\"sendingMode\": \"IMMEDIATE\",\n\t\t\"starred\": true,\n\t\t\"confString\": null,\n\t\t\"joinDocuments\": null,\n\t\t\"documents\": [\n\t\t\t{\n\t\t\t\t\"externalId\": \"{{EnvelopeID}}_1\",\n\t\t\t\t\"title\": \"{{Doc1_Title}}\",\n\t\t\t\t\"mimeType\": \"application/pdf\",\n\t\t\t\t\"originalFname\": \"{{Doc1_FName}}\",\n\t\t\t\t\"uri\": null,\n\t\t\t\t\"bytes\": null\n\t\t\t},\n\t\t\t{\n\t\t\t\t\"externalId\": \"{{EnvelopeID}}_2\",\n\t\t\t\t\"title\": \"{{Doc1_Title}}\",\n\t\t\t\t\"mimeType\": \"application/pdf\",\n\t\t\t\t\"originalFname\": \"{{Doc1_FName}}\",\n\t\t\t\t\"uri\": null,\n\t\t\t\t\"bytes\": null\n\t\t\t},\n\t\t\t{\n\t\t\t\t\"externalId\": \"{{EnvelopeID}}_3\",\n\t\t\t\t\"title\": \"Doc_visiile_da_tutti.pdf\",\n\t\t\t\t\"mimeType\": \"application/pdf\",\n\t\t\t\t\"originalFname\": \"Doc_visiile_da_tutti.pdf\",\n\t\t\t\t\"uri\": null,\n\t\t\t\t\"bytes\": null\n\t\t\t}\n\t\t],\n\t\t\"procDef\": {\n\t\t\t\"newUsers\": [\n\t\t\t\t{\n\t\t\t\t\t\"username\": \"{{Stranger_email}}\",\n\t\t\t\t\t\"email\": \"{{Stranger_email}}\",\n\t\t\t\t\t\"externalId\": \"{{Stranger_email}}\",\n\t\t\t\t\t\"phoneNumber\": \"{{Stranger_Phone}}\",\n\t\t\t\t\t\"name\": \"{{Stranger_Name}}\",\n\t\t\t\t\t\"surname\": \"{{Stranger_Surename}}\",\n\t\t\t\t\t\"countryCode\":\"it\",\n\t\t\t\t\t\"emailLanguage\": \"it\",\n\t\t\t\t\t\"roles\": [\n\t\t\t\t\t\t\"STRANGER\"\n                    ], \n\t\t\t\t\t\"newUserStrategy\": \"ACCEPT_ALWAYS\"\n\t\t\t\t},\n\t\t\t\t{\n\t\t\t\t\t\"username\": \"{{Stranger_2_email}}\",\n\t\t\t\t\t\"email\": \"{{Stranger_2_email}}\",\n\t\t\t\t\t\"externalId\": \"{{Stranger_2_email}}\",\n\t\t\t\t\t\"phoneNumber\": \"{{Stranger_Phone}}\",\n\t\t\t\t\t\"name\": \"{{Stranger_Name}}\",\n\t\t\t\t\t\"surname\": \"{{Stranger_Surename}}\",\n\t\t\t\t\t\"countryCode\":\"it\",\n\t\t\t\t\t\"emailLanguage\": \"it\",\n\t\t\t\t\t\"roles\": [\n\t\t\t\t\t\t\"STRANGER\"\n                    ], \n\t\t\t\t\t\"newUserStrategy\": \"ACCEPT_ALWAYS\"\n\t\t\t\t}\n\t\t\t],\n\t\t\t\"tasks\":[\n\t\t\t\t{\n\t\t\t\t\t\"type\": \"HUMAN\",\n\t\t\t\t\t\"confString\": \"{\\\"receiveInvitationMailToSign\\\":true,\\\"receiveCompletedEnvelopeMail\\\":true}\",\n\t\t\t\t\t\"order\": 1,\n\t\t\t\t\t\"actorExpr\": \"{{Stranger_email}}U\",\n\t\t\t\t\t\"signatureType\": \"SIMPLE\",\n\t\t\t\t\t\"action\": \"WORK\",\n\t\t\t\t\t\"howMany\": 1,\n\t\t\t\t\t\"actionDefs\": [\n\t\t\t\t\t\t{\n\t\t\t\t\t\t\t\"docExternalId\": \"{{EnvelopeID}}_1\",\n\t\t\t\t\t\t\t\"type\": \"SIGN\",\n\t\t\t\t\t\t\t\"mandatory\": true,\n\t\t\t\t\t\t\t\"confString\": null,\n\t\t\t\t\t\t\t\"appearance\": {\n\t\t\t\t\t\t\t\t\"invisible\": false,\n\t\t\t\t\t\t\t\t\"annotationContent\": null,\n\t\t\t\t\t\t\t\t\"blankSignatureFieldName\": null,\n\t\t\t\t\t\t\t\t\"tagAppearance\": {\n                                    \"cornerType\": \"SINGLE_BOTTOM_LEFT_CORNER_TYPE\",\n\t\t\t\t\t\t\t\t\t\"startTagPattern\": \"{{Doc1_Tag}}\",\n                                    \"xoffset\": 0.0,\n                                    \"yoffset\": 0.0\n                                }\n\t\t\t\t\t\t\t}\n\t\t\t\t\t\t}\n\t\t\t\t\t],\n\t\t\t\t\t\"visibilityRestrictionDocuments\":[\n\t\t\t\t\t\t\"{{EnvelopeID}}_1\"\n\t\t\t\t\t]\n\t\t\t\t},\n\t\t\t\t{\n\t\t\t\t\t\"type\": \"HUMAN\",\n\t\t\t\t\t\"confString\": \"{\\\"receiveInvitationMailToSign\\\":true,\\\"receiveCompletedEnvelopeMail\\\":true}\",\n\t\t\t\t\t\"order\": 2,\n\t\t\t\t\t\"actorExpr\": \"{{corporateUser}}U\",\n\t\t\t\t\t\"signatureType\": \"SIMPLE\",\n\t\t\t\t\t\"action\": \"WORK\",\n\t\t\t\t\t\"howMany\": 1,\n\t\t\t\t\t\"actionDefs\": [\n\t\t\t\t\t\t{\n\t\t\t\t\t\t\t\"docExternalId\": \"{{EnvelopeID}}_2\",\n\t\t\t\t\t\t\t\"type\": \"SIGN\",\n\t\t\t\t\t\t\t\"mandatory\": true,\n\t\t\t\t\t\t\t\"confString\": null,\n\t\t\t\t\t\t\t\"appearance\": {\n\t\t\t\t\t\t\t\t\"invisible\": false,\n\t\t\t\t\t\t\t\t\"annotationContent\": null,\n\t\t\t\t\t\t\t\t\"blankSignatureFieldName\": null,\n\t\t\t\t\t\t\t\t\"tagAppearance\": {\n                                    \"cornerType\": \"SINGLE_BOTTOM_LEFT_CORNER_TYPE\",\n\t\t\t\t\t\t\t\t\t\"startTagPattern\": \"{{Doc1_Tag}}\",\n                                    \"xoffset\": 0.0,\n                                    \"yoffset\": 0.0\n                                }\n\t\t\t\t\t\t\t}\n\t\t\t\t\t\t}\n\t\t\t\t\t],\n\t\t\t\t\t\"visibilityRestrictionDocuments\":[\n\t\t\t\t\t\t\"{{EnvelopeID}}_2\"\n\t\t\t\t\t]\n\t\t\t\t},\n\t\t\t\t{\n\t\t\t\t\t\"type\": \"HUMAN\",\n\t\t\t\t\t\"confString\": \"{\\\"receiveInvitationMailToSign\\\":true,\\\"receiveCompletedEnvelopeMail\\\":true}\",\n\t\t\t\t\t\"order\": 3,\n\t\t\t\t\t\"actorExpr\": \"{{Stranger_2_email}}U\",\n\t\t\t\t\t\"signatureType\": \"SIMPLE\",\n\t\t\t\t\t\"action\": \"WORK\",\n\t\t\t\t\t\"howMany\": 1,\n\t\t\t\t\t\"actionDefs\": [\n\t\t\t\t\t\t{\n\t\t\t\t\t\t\t\"docExternalId\": \"{{EnvelopeID}}_3\",\n\t\t\t\t\t\t\t\"type\": \"SIGN\",\n\t\t\t\t\t\t\t\"mandatory\": true,\n\t\t\t\t\t\t\t\"confString\": null,\n\t\t\t\t\t\t\t\"appearance\": {\n\t\t\t\t\t\t\t\t\"invisible\": false,\n\t\t\t\t\t\t\t\t\"annotationContent\": null,\n\t\t\t\t\t\t\t\t\"blankSignatureFieldName\": null,\n\t\t\t\t\t\t\t\t\"tagAppearance\": {\n                                    \"cornerType\": \"SINGLE_BOTTOM_LEFT_CORNER_TYPE\",\n\t\t\t\t\t\t\t\t\t\"startTagPattern\": \"{{Doc1_Tag}}\",\n                                    \"xoffset\": 0.0,\n                                    \"yoffset\": 0.0\n                                }\n\t\t\t\t\t\t\t}\n\t\t\t\t\t\t}\n\t\t\t\t\t],\n\t\t\t\t\t\"visibilityRestrictionDocuments\":[\n\t\t\t\t\t\t\"{{EnvelopeID}}_1\"\n\t\t\t\t\t]\n\t\t\t\t}\n\t\t\t]\n\t\t}\n\t},\n\t\"usersInCC\": null,\n\t\"responseWithEnvelope\": false\n}",
+    "bodyParameters": [
+      "EnvelopeID",
+      "Doc1_Title",
+      "Doc1_FName",
+      "Stranger_email",
+      "Stranger_Phone",
+      "Stranger_Name",
+      "Stranger_Surename",
+      "Stranger_2_email",
+      "Doc1_Tag",
+      "corporateUser"
+    ],
+    "fileFields": [
+      "{{EnvelopeID}}_1",
+      "{{EnvelopeID}}_2",
+      "{{EnvelopeID}}_3"
+    ]
+  },
+  {
+    "id": "getenvelop-getenvelopestatus",
+    "label": "getEnvelopeStatus",
+    "area": "getEnvelop",
+    "method": "GET",
+    "relativePath": "/secure/oauth/api/gs5/v2/envelopes/{{EnvelopeID}}/status",
+    "pathParameters": [
+      "EnvelopeID"
+    ],
+    "queryParameters": [],
+    "bodyTemplate": null,
+    "bodyParameters": [],
+    "fileFields": []
+  },
+  {
+    "id": "getenvelop-getenvelope",
+    "label": "getEnvelope",
+    "area": "getEnvelop",
+    "method": "GET",
+    "relativePath": "/secure/oauth/api/gs5/v2/envelopes/{{EnvelopeID}}/withDocuments",
+    "pathParameters": [
+      "EnvelopeID"
+    ],
+    "queryParameters": [],
+    "bodyTemplate": null,
+    "bodyParameters": [],
+    "fileFields": []
+  },
+  {
+    "id": "getenvelop-geturl",
+    "label": "getUrl",
+    "area": "getEnvelop",
+    "method": "GET",
+    "relativePath": "/secure/oauth/getUrl",
+    "pathParameters": [],
+    "queryParameters": [
+      {
+        "name": "command",
+        "defaultValue": "sign",
+        "required": true
+      },
+      {
+        "name": "envelopeExtId",
+        "defaultValue": "{{EnvelopeID}}",
+        "required": true
+      },
+      {
+        "name": "extUserId",
+        "defaultValue": "{{Stranger_email}}",
+        "required": true
+      },
+      {
+        "name": "extRedirect",
+        "defaultValue": "http%3A%2F%2Fwww.google.com",
+        "required": true
+      }
+    ],
+    "bodyTemplate": null,
+    "bodyParameters": [],
+    "fileFields": []
+  },
+  {
+    "id": "deleteenvelope",
+    "label": "deleteEnvelope",
+    "area": "",
+    "method": "POST",
+    "relativePath": "/secure/oauth/api/gs5/v2/envelopes/{{EnvelopeID}}/delete",
+    "pathParameters": [
+      "EnvelopeID"
+    ],
+    "queryParameters": [],
+    "bodyTemplate": null,
+    "bodyParameters": [],
+    "fileFields": []
+  }
+]

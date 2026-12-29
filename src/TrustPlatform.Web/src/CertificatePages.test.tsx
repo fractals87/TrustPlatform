@@ -21,6 +21,7 @@ describe('certificate query pages', () => {
       if (input === '/api/certificates') {
         return Response.json({
           certificates: [{ ids: ['urn:alias:alias-1'], aliasId: 'alias-1' }],
+          rawResponse: [{ ids: ['urn:alias:alias-1'], aliasId: 'alias-1' }],
         })
       }
 
@@ -29,12 +30,21 @@ describe('certificate query pages', () => {
         ids: ['urn:alias:alias-1'],
         aliasId: 'alias-1',
         certificateAvailable: true,
+        rawResponse: {
+          certificate: 'TUlJQkJBU0U2NA==',
+          ids: ['urn:alias:alias-1'],
+          subject: 'CN=Example Subject',
+          issuer: 'CN=Example Issuer',
+          status: 'VALID',
+          expirationDate: '2035-01-01T00:00:00Z',
+        },
       })
     })
   })
 
   afterEach(() => {
     vi.unstubAllGlobals()
+    vi.restoreAllMocks()
   })
 
   it('loads list defaults without querying SIGN and retrieves only after submit', async () => {
@@ -54,6 +64,10 @@ describe('certificate query pages', () => {
     await user.click(screen.getByRole('button', { name: 'Retrieve certificates' }))
 
     expect(await screen.findByRole('heading', { name: 'alias-1' })).toBeInTheDocument()
+    const rawResponseButton = screen.getByRole('button', { name: 'Show raw response' })
+    expect(rawResponseButton).toHaveAttribute('aria-expanded', 'false')
+    await user.click(rawResponseButton)
+    expect(screen.getByText(/"aliasId": "alias-1"/)).toBeInTheDocument()
     expect(fetchMock).toHaveBeenCalledTimes(2)
     expect(fetchMock).toHaveBeenLastCalledWith(
       '/api/certificates',
@@ -108,6 +122,12 @@ describe('certificate query pages', () => {
     await user.click(screen.getByRole('button', { name: 'Retrieve certificate details' }))
 
     expect(await screen.findByText('Certificate data available')).toBeInTheDocument()
+    const rawResponseButton = screen.getByRole('button', { name: 'Show raw response' })
+    expect(rawResponseButton).toHaveAttribute('aria-expanded', 'false')
+    await user.click(rawResponseButton)
+    expect(screen.getByRole('button', { name: 'Hide raw response' })).toHaveAttribute('aria-expanded', 'true')
+    expect(screen.getByText(/"subject": "CN=Example Subject"/)).toBeInTheDocument()
+    expect(screen.getByText(/"certificate": "TUlJQkJBU0U2NA=="/)).toBeInTheDocument()
     expect(fetchMock).toHaveBeenCalledTimes(2)
     expect(fetchMock).toHaveBeenLastCalledWith(
       '/api/certificates/configured',
@@ -119,5 +139,27 @@ describe('certificate query pages', () => {
         }),
       }),
     )
+  })
+
+  it('downloads the returned certificate as PEM', async () => {
+    const createObjectURL = vi.fn((_blob: Blob) => 'blob:certificate')
+    const revokeObjectURL = vi.fn()
+    vi.stubGlobal('URL', { ...URL, createObjectURL, revokeObjectURL })
+    const anchorClick = vi.spyOn(HTMLAnchorElement.prototype, 'click').mockImplementation(() => {})
+    const user = userEvent.setup()
+    render(<CertificateDetailsPage />)
+
+    await screen.findByLabelText('Certificate ID')
+    await user.click(screen.getByRole('button', { name: 'Retrieve certificate details' }))
+    await user.click(await screen.findByRole('button', { name: 'Download certificate (PEM)' }))
+
+    expect(anchorClick).toHaveBeenCalledOnce()
+    expect(createObjectURL).toHaveBeenCalledOnce()
+    const pemBlob = createObjectURL.mock.calls[0][0]
+    expect(pemBlob.type).toBe('application/x-pem-file')
+    expect(await pemBlob.text()).toBe(
+      '-----BEGIN CERTIFICATE-----\nTUlJQkJBU0U2NA==\n-----END CERTIFICATE-----\n',
+    )
+    await waitFor(() => expect(revokeObjectURL).toHaveBeenCalledWith('blob:certificate'))
   })
 })

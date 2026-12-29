@@ -168,7 +168,12 @@ public sealed class CertificateEndpointTests
         Assert.Equal("detail-alias", root.GetProperty("aliasId").GetString());
         Assert.Equal("detail-key", root.GetProperty("keyId").GetString());
         Assert.Equal("detail-dnq", root.GetProperty("dnQualifierId").GetString());
-        Assert.False(body.Contains("base64-detail-certificate", StringComparison.Ordinal));
+        var rawResponse = root.GetProperty("rawResponse");
+        Assert.Equal("base64-detail-certificate", rawResponse.GetProperty("certificate").GetString());
+        Assert.Equal("CN=Configured Subject", rawResponse.GetProperty("subject").GetString());
+        Assert.Equal("CN=Configured Issuer", rawResponse.GetProperty("issuer").GetString());
+        Assert.Equal("VALID", rawResponse.GetProperty("status").GetString());
+        Assert.Contains("base64-detail-certificate", body, StringComparison.Ordinal);
     }
 
     [Fact]
@@ -253,14 +258,16 @@ public sealed class CertificateEndpointTests
         Assert.Equal("test-access-token", providerRequest.Headers.Authorization.Parameter);
 
         using var json = JsonDocument.Parse(body);
-        Assert.Equal(2, json.RootElement.GetArrayLength());
-        var first = json.RootElement[0];
+        var chain = json.RootElement.GetProperty("chain");
+        Assert.Equal(2, chain.GetArrayLength());
+        var first = chain[0];
         Assert.Equal("leaf-certificate", first.GetProperty("certificate").GetString());
         Assert.Equal("CN=Leaf", first.GetProperty("subject").GetString());
         Assert.Equal("CN=Issuer", first.GetProperty("issuer").GetString());
         Assert.Equal("active", first.GetProperty("status").GetString());
         Assert.Equal("2035-01-01T00:00:00Z", first.GetProperty("expirationDate").GetString());
-        Assert.Equal("unknown", json.RootElement[1].GetProperty("status").GetString());
+        Assert.Equal("unknown", chain[1].GetProperty("status").GetString());
+        Assert.False(json.RootElement.GetProperty("rawResponse")[0].TryGetProperty("certificate", out _));
 
         using var postResponse = await client.PostAsJsonAsync(
             "/api/certificates/CERT-CHAIN/chain",

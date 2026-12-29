@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState, type FormEvent } from 'react'
 import { getCertificateQueryDefaults, getCertificates, type CertificateSummary } from './api/certificateClient'
+import RawJsonViewer from './components/RawJsonViewer'
 
 type QueryState = 'idle' | 'loading' | 'success' | 'error'
 
@@ -25,6 +26,7 @@ export default function CertificatesListPage() {
   const [queryState, setQueryState] = useState<QueryState>('idle')
   const [error, setError] = useState<string | null>(null)
   const [isSubmitting, setIsSubmitting] = useState(false)
+  const [rawResponse, setRawResponse] = useState<unknown>(null)
 
   useEffect(() => {
     const controller = new AbortController()
@@ -61,10 +63,12 @@ export default function CertificatesListPage() {
     setQueryState('loading')
     setError(null)
     setCertificates([])
+    setRawResponse(null)
 
     try {
       const result = await getCertificates(xSignerId.trim())
       setCertificates(result.certificates)
+      setRawResponse(result.rawResponse)
       setQueryState('success')
     } catch (requestError: unknown) {
       setError(
@@ -189,6 +193,12 @@ export default function CertificatesListPage() {
               </article>
             )
           })}
+          <RawJsonViewer
+            className="validation-section"
+            id="certificates-list-raw-response"
+            title="Raw certificates response"
+            value={rawResponse}
+          />
         </div>
       )}
     </section>

@@ -8,6 +8,7 @@ import {
   type ValidationMessage,
   type ValidationReport,
 } from './api/validationClient'
+import RawJsonViewer from '@/components/RawJsonViewer'
 
 const allowedFileExtensions = new Set(['.pdf', '.p7m', '.xml', '.p7s'])
 
@@ -108,7 +109,6 @@ function ValidationPage() {
   const [fileError, setFileError] = useState<string | null>(null)
   const [error, setError] = useState<ValidationApiError | null>(null)
   const [isSubmitting, setIsSubmitting] = useState(false)
-  const [showRawResponse, setShowRawResponse] = useState(false)
   const [result, setResult] = useState<{
     valid: boolean
     validationReport?: ValidationReport | null
@@ -160,8 +160,6 @@ function ValidationPage() {
     setIsSubmitting(true)
     setError(null)
     setResult(null)
-    setShowRawResponse(false)
-
     const formData = new FormData()
     formData.append('file', selectedFile)
 
@@ -456,23 +454,13 @@ function ValidationPage() {
             )}
           </section>
 
-          <section aria-labelledby="validation-raw-response-heading" className="validation-section">
-            <h2 id="validation-raw-response-heading">Raw validation response</h2>
-            <button
-              aria-controls={showRawResponse ? 'validation-raw-response-json' : undefined}
-              aria-expanded={showRawResponse}
-              className="secondary-button"
-              onClick={() => setShowRawResponse((expanded) => !expanded)}
-              type="button"
-            >
-              {showRawResponse ? 'Hide raw JSON' : 'Show raw JSON'}
-            </button>
-            {showRawResponse && (
-              <pre className="validation-raw-json" id="validation-raw-response-json">
-                <code>{JSON.stringify(result, null, 2)}</code>
-              </pre>
-            )}
-          </section>
+          <RawJsonViewer
+            className="validation-section"
+            id="validation-raw-response-json"
+            title="Raw validation response"
+            value={result}
+            showCopyButton={false}
+          />
         </article>
       )}
     </section>

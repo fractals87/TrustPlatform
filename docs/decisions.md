@@ -137,3 +137,35 @@ These decisions record the initial skeleton and the implemented Automatic + CAdE
 - **Context:** The SIGN API provides a certificate-chain operation that requires Certificate ID and `X-signer-id`, while React must not receive provider credentials or headers for user configuration.
 - **Decision:** Add `GET/POST /api/certificates/{certificateId}/chain` with a validated, escaped Certificate ID path segment. The POST request accepts X-signer-id and is used by the edited UI form; the GET fallback reads `SignApi:Defaults:AutomaticSigning:XSignerId`. The provider OAuth bearer token remains server-side through `SignApiClient` and `SignApiTokenService`. Return the provider array directly as strongly typed application chain items, normalize unknown status values to `unknown`, and preserve valid expiration date strings.
 - **Consequences:** The React page accepts only Certificate ID, displays every chain item, collapses certificate content, and includes the received response as indented raw JSON. Missing SignerId or unsafe configuration prevents provider calls and returns a safe service error.
+
+## ADR-015: Add a Tailwind and shadcn/ui-based TrustPlatform shell
+
+- **Status:** Accepted
+- **Context:** The React application needs a cohesive responsive workspace while preserving its existing signing, validation, certificate, and diagnostics workflows. The available health endpoint is the only dashboard metric confirmed by the backend.
+- **Decision:** Integrate Tailwind CSS v4 through Vite, define TrustPlatform CSS design tokens, and keep shadcn/ui-style Button, Card, and Badge primitives in the frontend source. Replace the starter shell with an accessible responsive navigation shell and an Overview dashboard. The dashboard reads only the existing `/api/health` state and does not fabricate operational metrics or activity.
+- **Alternatives considered:** Add a hosted component library/runtime dependency; create dashboard counts from frontend assumptions; change backend contracts to add dashboard aggregations. Rejected because local shadcn primitives match the existing app and no dashboard API contract is defined.
+- **Consequences:** The existing API clients, endpoints, payloads, headers, authentication flows, and workflow pages remain unchanged. Future dashboard data requires a separately approved backend contract.
+
+## ADR-016: Expose SIGN API build information through the BFF
+
+- **Status:** Accepted
+- **Context:** The System section needs to display provider build metadata without exposing the SIGN API host, OAuth credentials, or access token to the browser.
+- **Decision:** Add same-origin `GET /api/system/info`. The backend calls the relative `info` path through the existing configured `SignApiClient` and token service. Return the known build fields when present and preserve the complete successful JSON object as a raw response for inspection. Empty or invalid responses and upstream failures use safe TrustPlatform errors; responses are not cached. The frontend displays returned values only and provides a collapsible, copyable raw JSON view shared with Validation.
+- **Alternatives considered:** Call the SIGN API directly from React; configure a separate provider URL or token flow; discard unknown response fields. Rejected because they duplicate or expose existing backend configuration, or prevent inspection of provider fields TrustPlatform does not yet model.
+- **Consequences:** No existing SIGN API contract, endpoint, payload, header, or authentication behavior changes. The new page uses the existing BFF boundary and can show a valid response even when build metadata is absent.
+
+## ADR-017: Implement SAFE LTA through an allowlisted BFF operation router
+
+- **Status:** Accepted
+- **Context:** The SAFE Postman collection defines 39 requests across Core, Business and Backoffice APIs, with separate MANAGER and ENDUSER OAuth2 Basic profiles. The browser must not receive provider URLs, Basic credentials or bearer tokens.
+- **Decision:** Add a dedicated `SafeApiOptions`, `SafeApiTokenService`, `SafeApiClient`, and allowlisted operation catalog. The token service caches tokens independently per profile and renews them after expiry. The BFF exposes only operation IDs from the catalog and validates path/query parameters. Core, Business and Backoffice URLs remain server-side configuration. JSON responses preserve the provider body as raw JSON; binary operations stream through the BFF.
+- **Alternatives considered:** Expose a generic upstream proxy; call SAFE directly from React; duplicate the collection in frontend constants. Rejected because they allow arbitrary upstream control or expose credentials and provider URLs.
+- **Consequences:** The frontend SAFE page uses the server-provided operation catalog and executes explicit operations. AUDITOR and BACKOFFICE remain disabled until authorized credentials are available. The existing eSignature OAuth and signing behavior remains separate.
+
+## ADR-018: Implement InfoCert Sign Cloud through an embedded allowlisted collection catalog
+
+- **Status:** Accepted
+- **Context:** The InfoCert Sign Cloud collection defines 15 machine-to-machine operations, including 11 multipart envelope insertions and 4 status/envelope/url/delete operations. The collection uses OAuth2 bearer authentication and environment variables for provider URLs and credentials.
+- **Decision:** Embed the collection-derived operation catalog in the API assembly, expose it through a same-origin BFF, and execute only catalog-defined operations. Keep BaseUrl, AuthUrl, client credentials, username/password, scope, and static request defaults in backend configuration. Acquire and cache OAuth2 tokens server-side. Preserve provider JSON as raw response and stream binary responses when present.
+- **Alternatives considered:** Generic upstream proxy; direct browser calls; frontend duplication of collection templates. Rejected because they expose credentials or allow arbitrary provider control.
+- **Consequences:** The frontend has one dedicated route/page per operation with collection-specific fields. Missing AuthUrl, BaseUrl or credentials produce safe configuration errors until deployment supplies them. The existing SAFE and eSignature integrations remain separate.

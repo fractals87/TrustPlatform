@@ -12,6 +12,7 @@ export type CertificateSummary = {
 
 export type CertificateListResponse = {
   certificates: CertificateSummary[]
+  rawResponse: unknown
 }
 
 export type CertificateDetailResponse = {
@@ -26,6 +27,14 @@ export type CertificateDetailResponse = {
   expirationDate?: string | null
   isExpired?: boolean | null
   certificateAvailable: boolean
+  rawResponse: {
+    certificate: string | null
+    ids: string[]
+    subject: string | null
+    issuer: string | null
+    status: string | null
+    expirationDate: string | null
+  }
 }
 
 export type CertificateQueryDefaults = {
@@ -47,6 +56,11 @@ export type CertificateChainItem = {
   issuer: string | null
   status: CertificateStatus | string
   expirationDate: string | null
+}
+
+export type CertificateChainResponse = {
+  chain: CertificateChainItem[]
+  rawResponse: unknown
 }
 
 function isRecord(value: unknown): value is Record<string, unknown> {
@@ -157,6 +171,7 @@ export async function getCertificates(xSignerId: string): Promise<CertificateLis
         isExpired: typeof certificate.isExpired === 'boolean' ? certificate.isExpired : null,
       }
     }),
+    rawResponse: payload.rawResponse,
   }
 }
 
@@ -191,6 +206,11 @@ export async function getConfiguredCertificate(
     throw new Error('The TrustPlatform configured-certificate response was invalid.')
   }
 
+  const rawResponse = payload.rawResponse
+  if (!isRecord(rawResponse) || !Array.isArray(rawResponse.ids)) {
+    throw new Error('The TrustPlatform configured-certificate response was invalid.')
+  }
+
   return {
     certificateId: payload.certificateId,
     ids: Array.isArray(payload.ids) ? payload.ids.filter((value): value is string => typeof value === 'string') : [],
@@ -203,6 +223,14 @@ export async function getConfiguredCertificate(
     expirationDate: typeof payload.expirationDate === 'string' ? payload.expirationDate : null,
     isExpired: typeof payload.isExpired === 'boolean' ? payload.isExpired : null,
     certificateAvailable: typeof payload.certificateAvailable === 'boolean' ? payload.certificateAvailable : false,
+    rawResponse: {
+      certificate: typeof rawResponse.certificate === 'string' ? rawResponse.certificate : null,
+      ids: rawResponse.ids.filter((value): value is string => typeof value === 'string'),
+      subject: typeof rawResponse.subject === 'string' ? rawResponse.subject : null,
+      issuer: typeof rawResponse.issuer === 'string' ? rawResponse.issuer : null,
+      status: typeof rawResponse.status === 'string' ? rawResponse.status : null,
+      expirationDate: typeof rawResponse.expirationDate === 'string' ? rawResponse.expirationDate : null,
+    },
   }
 }
 
@@ -210,7 +238,7 @@ export async function getCertificateChain(
   certificateId: string,
   xSignerId: string,
   signal?: AbortSignal,
-): Promise<CertificateChainItem[]> {
+): Promise<CertificateChainResponse> {
   let response: Response
   const encodedCertificateId = encodeURIComponent(certificateId.trim())
 
@@ -241,24 +269,27 @@ export async function getCertificateChain(
   } catch {
     throw new Error('The TrustPlatform certificate chain response was invalid.')
   }
-  if (!Array.isArray(payload)) {
+  if (!isRecord(payload) || !Array.isArray(payload.chain)) {
     throw new Error('The TrustPlatform certificate chain response was invalid.')
   }
 
-  return payload.map((item) => {
-    if (!isRecord(item)) {
-      throw new Error('The TrustPlatform certificate chain response was invalid.')
-    }
+  return {
+    chain: payload.chain.map((item) => {
+      if (!isRecord(item)) {
+        throw new Error('The TrustPlatform certificate chain response was invalid.')
+      }
 
-    return {
-      certificate: typeof item.certificate === 'string' ? item.certificate : '',
-      ids: Array.isArray(item.ids)
-        ? item.ids.filter((value): value is string => typeof value === 'string')
-        : [],
-      subject: typeof item.subject === 'string' ? item.subject : null,
-      issuer: typeof item.issuer === 'string' ? item.issuer : null,
-      status: typeof item.status === 'string' ? item.status : 'unknown',
-      expirationDate: typeof item.expirationDate === 'string' ? item.expirationDate : null,
-    }
-  })
+      return {
+        certificate: typeof item.certificate === 'string' ? item.certificate : '',
+        ids: Array.isArray(item.ids)
+          ? item.ids.filter((value): value is string => typeof value === 'string')
+          : [],
+        subject: typeof item.subject === 'string' ? item.subject : null,
+        issuer: typeof item.issuer === 'string' ? item.issuer : null,
+        status: typeof item.status === 'string' ? item.status : 'unknown',
+        expirationDate: typeof item.expirationDate === 'string' ? item.expirationDate : null,
+      }
+    }),
+    rawResponse: payload.rawResponse,
+  }
 }

@@ -1,72 +1,9 @@
-.app-shell {
-  min-height: 100vh;
-}
-
-.app-header {
-  align-items: center;
-  background: #fff;
-  border-bottom: 1px solid #dfe4ea;
-  display: flex;
-  justify-content: space-between;
-  padding: 1rem clamp(1.25rem, 5vw, 4rem);
-}
-
-.brand {
-  color: #17324d;
-  font-size: 1.15rem;
-  font-weight: 700;
-  text-decoration: none;
-}
-
-.environment-label,
 .eyebrow {
   color: #5b6b7b;
   font-size: 0.8rem;
   font-weight: 600;
   letter-spacing: 0.06em;
   text-transform: uppercase;
-}
-
-.app-layout {
-  display: grid;
-  grid-template-columns: 220px minmax(0, 1fr);
-  margin: 0 auto;
-  max-width: 1280px;
-  min-height: calc(100vh - 65px);
-}
-
-.main-navigation {
-  align-items: stretch;
-  background: #f7f9fb;
-  border-right: 1px solid #dfe4ea;
-  display: flex;
-  flex-direction: column;
-  gap: 0.25rem;
-  padding: 1.5rem 1rem;
-}
-
-.navigation-item {
-  background: transparent;
-  border: 0;
-  border-radius: 0.35rem;
-  color: #29445f;
-  cursor: pointer;
-  font: inherit;
-  padding: 0.7rem 0.8rem;
-  text-align: left;
-}
-
-.navigation-item:hover,
-.navigation-item[aria-current='page'] {
-  background: #e6eef7;
-  color: #123b62;
-}
-
-.navigation-item:focus-visible,
-.secondary-button:focus-visible,
-.brand:focus-visible {
-  outline: 3px solid #4d86c6;
-  outline-offset: 2px;
 }
 
 .page-content {
@@ -490,6 +427,25 @@
 .validation-section {
   display: grid;
   gap: 0.8rem;
+  min-width: 0;
+  width: 100%;
+  max-width: 100%;
+}
+
+.raw-json-viewer,
+.raw-json-viewer-panel,
+.certificate-page,
+.certificate-card,
+.validation-result {
+  min-width: 0;
+  width: 100%;
+  max-width: 100%;
+  box-sizing: border-box;
+}
+
+.raw-json-viewer-panel {
+  display: grid;
+  gap: 0.75rem;
 }
 
 .validation-section h2,
@@ -536,26 +492,4 @@
 
 .signature-messages h4 {
   margin: 0 0 0.5rem;
-}
-
-@media (max-width: 700px) {
-  .app-layout {
-    grid-template-columns: 1fr;
-  }
-
-  .main-navigation {
-    border-bottom: 1px solid #dfe4ea;
-    border-right: 0;
-    flex-direction: row;
-    overflow-x: auto;
-    padding: 0.75rem;
-  }
-
-  .navigation-item {
-    flex: 0 0 auto;
-  }
-
-  .environment-label {
-    font-size: 0.7rem;
-  }
 }

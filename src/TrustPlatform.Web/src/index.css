@@ -1,14 +1,42 @@
-:root {
-  background: #f3f6f9;
-  color: #23384d;
-  font-family:
-    Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI",
-    sans-serif;
-  font-synthesis: none;
-  font-weight: 400;
-  text-rendering: optimizeLegibility;
+@import "tailwindcss";
 
-  font-optical-sizing: auto;
+@theme inline {
+  --color-background: var(--tp-background);
+  --color-foreground: var(--tp-foreground);
+  --color-card: var(--tp-card);
+  --color-card-foreground: var(--tp-foreground);
+  --color-primary: var(--tp-primary);
+  --color-primary-foreground: var(--tp-primary-foreground);
+  --color-muted: var(--tp-muted);
+  --color-muted-foreground: var(--tp-muted-foreground);
+  --color-accent: var(--tp-accent);
+  --color-accent-foreground: var(--tp-accent-foreground);
+  --color-border: var(--tp-border);
+  --color-ring: var(--tp-ring);
+  --color-success: var(--tp-success);
+  --color-warning: var(--tp-warning);
+  --radius-lg: var(--tp-radius);
+  --font-sans: Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+}
+
+:root {
+  color-scheme: light;
+  --tp-background: #f5f8fb;
+  --tp-foreground: #172b45;
+  --tp-card: #ffffff;
+  --tp-primary: #174e78;
+  --tp-primary-foreground: #ffffff;
+  --tp-muted: #edf2f7;
+  --tp-muted-foreground: #64758a;
+  --tp-accent: #dceff0;
+  --tp-accent-foreground: #17606a;
+  --tp-border: #dfe7ef;
+  --tp-ring: #328b9a;
+  --tp-success: #21805d;
+  --tp-warning: #a76b12;
+  --tp-radius: 0.875rem;
+  font-synthesis: none;
+  text-rendering: optimizeLegibility;
 }
 
 * {
@@ -16,11 +44,22 @@
 }
 
 body {
-  margin: 0;
   min-width: 320px;
   min-height: 100vh;
+  margin: 0;
+  background: var(--tp-background);
+  color: var(--tp-foreground);
+  font-family: Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
 }
 
-button {
-  font-family: inherit;
+button,
+input,
+select,
+textarea {
+  font: inherit;
+}
+
+::selection {
+  background: #dceff0;
+  color: #172b45;
 }

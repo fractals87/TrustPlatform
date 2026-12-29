@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState, type FormEvent } from 'react'
+import RawJsonViewer from './components/RawJsonViewer'
 import { getCertificateQueryDefaults, getConfiguredCertificate, type CertificateDetailResponse } from './api/certificateClient'
 
 type QueryState = 'idle' | 'loading' | 'success' | 'error'
@@ -16,6 +17,29 @@ function formatExpiration(date: string | null | undefined): string {
   return parsed.toLocaleString()
 }
 
+function formatCertificateAsPem(certificate: string): string {
+  const trimmedCertificate = certificate.trim()
+  const pemMatch = trimmedCertificate.match(
+    /^-----BEGIN CERTIFICATE-----\s*([\s\S]+?)\s*-----END CERTIFICATE-----$/,
+  )
+  const base64 = (pemMatch?.[1] ?? trimmedCertificate).replace(/\s/g, '')
+
+  if (!base64 || !/^[A-Za-z0-9+/]*={0,2}$/.test(base64) || base64.length % 4 === 1) {
+    throw new Error('The certificate data is not valid Base64 or PEM.')
+  }
+
+  const paddedBase64 = base64.padEnd(base64.length + ((4 - (base64.length % 4)) % 4), '=')
+  let normalizedBase64: string
+  try {
+    normalizedBase64 = btoa(atob(paddedBase64))
+  } catch {
+    throw new Error('The certificate data is not valid Base64 or PEM.')
+  }
+
+  const lines = normalizedBase64.match(/.{1,64}/g) ?? []
+  return `-----BEGIN CERTIFICATE-----\n${lines.join('\n')}\n-----END CERTIFICATE-----\n`
+}
+
 export default function CertificateDetailsPage() {
   const submitting = useRef(false)
   const [certificateId, setCertificateId] = useState('')
@@ -25,6 +49,7 @@ export default function CertificateDetailsPage() {
   const [certificate, setCertificate] = useState<CertificateDetailResponse | null>(null)
   const [queryState, setQueryState] = useState<QueryState>('idle')
   const [error, setError] = useState<string | null>(null)
+  const [pemDownloadError, setPemDownloadError] = useState<string | null>(null)
   const [isSubmitting, setIsSubmitting] = useState(false)
 
   useEffect(() => {
@@ -62,6 +87,7 @@ export default function CertificateDetailsPage() {
     setIsSubmitting(true)
     setQueryState('loading')
     setError(null)
+    setPemDownloadError(null)
     setCertificate(null)
 
     try {
@@ -78,6 +104,36 @@ export default function CertificateDetailsPage() {
     } finally {
       setIsSubmitting(false)
       submitting.current = false
+    }
+  }
+
+  const downloadCertificatePem = () => {
+    const currentCertificate = certificate
+    const certificateContent = currentCertificate?.rawResponse.certificate
+    if (!currentCertificate || !certificateContent?.trim()) {
+      return
+    }
+
+    let downloadUrl: string | null = null
+    try {
+      const pemContent = formatCertificateAsPem(certificateContent)
+      downloadUrl = URL.createObjectURL(new Blob([pemContent], { type: 'application/x-pem-file' }))
+      const link = document.createElement('a')
+      link.href = downloadUrl
+      link.download = `${currentCertificate.certificateId}.pem`
+      link.click()
+      setPemDownloadError(null)
+    } catch (downloadError: unknown) {
+      setPemDownloadError(
+        downloadError instanceof Error
+          ? downloadError.message
+          : 'The certificate could not be downloaded as PEM.',
+      )
+    } finally {
+      if (downloadUrl) {
+        const urlToRevoke = downloadUrl
+        window.setTimeout(() => URL.revokeObjectURL(urlToRevoke), 0)
+      }
     }
   }
 
@@ -205,7 +261,22 @@ export default function CertificateDetailsPage() {
           <div>
             <h3>Certificate data</h3>
             <p>{certificate.certificateAvailable ? 'Certificate data available' : 'Certificate data unavailable'}</p>
+            {certificate.rawResponse.certificate?.trim() && (
+              <>
+                <button className="secondary-button" onClick={downloadCertificatePem} type="button">
+                  Download certificate (PEM)
+                </button>
+                {pemDownloadError && <p className="field-error" role="alert">{pemDownloadError}</p>}
+              </>
+            )}
           </div>
+
+          <RawJsonViewer
+            className="validation-section"
+            id="certificate-raw-response-json"
+            title="Raw certificate response"
+            value={certificate.rawResponse}
+          />
         </article>
       )}
     </section>

@@ -1,5 +1,6 @@
 using System.Net;
 using System.Text.Json;
+using System.Text.Json.Nodes;
 using System.Text.Json.Serialization;
 using Microsoft.AspNetCore.Http;
 using Microsoft.Extensions.Options;
@@ -31,7 +32,12 @@ public sealed record CertificateChainItem(
     [property: JsonPropertyName("expirationDate")] string? ExpirationDate);
 
 public sealed record CertificateListResponse(
-    [property: JsonPropertyName("certificates")] IReadOnlyList<CertificateSummary> Certificates);
+    [property: JsonPropertyName("certificates")] IReadOnlyList<CertificateSummary> Certificates,
+    [property: JsonPropertyName("rawResponse")] JsonElement RawResponse);
+
+public sealed record CertificateChainResponse(
+    [property: JsonPropertyName("chain")] IReadOnlyList<CertificateChainItem> Chain,
+    [property: JsonPropertyName("rawResponse")] JsonElement RawResponse);
 
 public sealed record CertificateSummary(
     [property: JsonPropertyName("ids")] IReadOnlyList<string> Ids,
@@ -55,7 +61,16 @@ public sealed record CertificateDetailResponse(
     [property: JsonPropertyName("status")] string? Status,
     [property: JsonPropertyName("expirationDate")] string? ExpirationDate,
     [property: JsonPropertyName("isExpired")] bool? IsExpired,
-    [property: JsonPropertyName("certificateAvailable")] bool CertificateAvailable);
+    [property: JsonPropertyName("certificateAvailable")] bool CertificateAvailable,
+    [property: JsonPropertyName("rawResponse")] CertificateRawResponse RawResponse);
+
+public sealed record CertificateRawResponse(
+    [property: JsonPropertyName("certificate")] string? Certificate,
+    [property: JsonPropertyName("ids")] IReadOnlyList<string> Ids,
+    [property: JsonPropertyName("subject")] string? Subject,
+    [property: JsonPropertyName("issuer")] string? Issuer,
+    [property: JsonPropertyName("status")] string? Status,
+    [property: JsonPropertyName("expirationDate")] string? ExpirationDate);
 
 public sealed record CertificateQueryDefaultsResponse(
     string CertificateId,
@@ -102,8 +117,10 @@ public static class CertificateEndpoints
 
             try
             {
-                var providerCertificates = await signApiClient.GetCertificatesAsync(xSignerId!, cancellationToken);
-                return Results.Ok(new CertificateListResponse(providerCertificates.Select(MapCertificateSummary).ToArray()));
+                var providerResponse = await signApiClient.GetCertificatesAsync(xSignerId!, cancellationToken);
+                return Results.Ok(new CertificateListResponse(
+                    providerResponse.Certificates.Select(MapCertificateSummary).ToArray(),
+                    RemoveCertificateContent(providerResponse.RawResponse)));
             }
             catch (SignApiRequestException exception)
             {
@@ -245,11 +262,13 @@ public static class CertificateEndpoints
 
             try
             {
-                var chain = await signApiClient.GetCertificateChainAsync(
+                var providerResponse = await signApiClient.GetCertificateChainAsync(
                     certificateId,
                     signerId,
                     cancellationToken);
-                return Results.Ok(chain.Select(MapCertificateChainItem).ToArray());
+                return Results.Ok(new CertificateChainResponse(
+                    providerResponse.Chain.Select(MapCertificateChainItem).ToArray(),
+                    RemoveCertificateContent(providerResponse.RawResponse)));
             }
             catch (SignApiRequestException exception)
             {
@@ -324,11 +343,13 @@ public static class CertificateEndpoints
 
             try
             {
-                var chain = await signApiClient.GetCertificateChainAsync(
+                var providerResponse = await signApiClient.GetCertificateChainAsync(
                     certificateId,
                     signerId!,
                     cancellationToken);
-                return Results.Ok(chain.Select(MapCertificateChainItem).ToArray());
+                return Results.Ok(new CertificateChainResponse(
+                    providerResponse.Chain.Select(MapCertificateChainItem).ToArray(),
+                    RemoveCertificateContent(providerResponse.RawResponse)));
             }
             catch (SignApiRequestException exception)
             {
@@ -376,6 +397,46 @@ public static class CertificateEndpoints
         .WithSummary("Retrieve the complete certificate chain using the requested signer ID");
     }
 
+    private static JsonElement RemoveCertificateContent(JsonElement rawResponse)
+    {
+        var node = JsonNode.Parse(rawResponse.GetRawText());
+        RemoveCertificateContentNodes(node);
+        if (node is null)
+        {
+            using var emptyDocument = JsonDocument.Parse("[]");
+            return emptyDocument.RootElement.Clone();
+        }
+
+        using var document = JsonDocument.Parse(node.ToJsonString());
+        return document.RootElement.Clone();
+    }
+
+    private static void RemoveCertificateContentNodes(JsonNode? node)
+    {
+        if (node is JsonObject jsonObject)
+        {
+            foreach (var property in jsonObject
+                .Where(property => property.Key.Equals("certificate", StringComparison.OrdinalIgnoreCase))
+                .Select(property => property.Key)
+                .ToArray())
+            {
+                jsonObject.Remove(property);
+            }
+
+            foreach (var property in jsonObject.ToArray())
+            {
+                RemoveCertificateContentNodes(property.Value);
+            }
+        }
+        else if (node is JsonArray jsonArray)
+        {
+            foreach (var item in jsonArray)
+            {
+                RemoveCertificateContentNodes(item);
+            }
+        }
+    }
+
     private static CertificateSummary MapCertificateSummary(ProviderCertificate certificate)
     {
         var ids = certificate.Ids ?? [];
@@ -405,7 +466,14 @@ public static class CertificateEndpoints
             certificate.Status,
             certificate.ExpirationDate,
             ComputeIsExpired(certificate.ExpirationDate),
-            !string.IsNullOrWhiteSpace(certificate.Certificate));
+            !string.IsNullOrWhiteSpace(certificate.Certificate),
+            new CertificateRawResponse(
+                certificate.Certificate,
+                ids,
+                certificate.Subject,
+                certificate.Issuer,
+                certificate.Status,
+                certificate.ExpirationDate));
     }
 
     private static CertificateChainItem MapCertificateChainItem(ProviderCertificateChainItem item)
